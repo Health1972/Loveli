@@ -50,6 +50,17 @@
             0%, 100% { transform: scale(1); }
             50% { transform: scale(1.06); }
         }
+    
+        /* Readability improvements for the caregiver */
+        html { font-size: 18px; }
+        body { font-size: 18px; }
+        button, input, select, textarea {
+            font-size: 16px !important;
+            line-height: 1.45;
+        }
+        p, label { line-height: 1.55; }
+        /* Keep sync and backup logic, but hide these controls from the interface */
+        #hiddenSyncPanel, #hiddenBackupPanel { display: none !important; }
     </style>
 </head>
 <body>
@@ -219,7 +230,7 @@
 
 
             <!-- Offline-First Family Sync (Firebase Realtime Database) -->
-            <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-3 space-y-2">
+            <div id="hiddenSyncPanel" class="bg-teal-50/70 border border-teal-200 rounded-2xl p-3 space-y-2">
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-bold text-teal-950">☁️ অফলাইন-ফার্স্ট লাইভ সিঙ্ক</p>
                     <span id="syncStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">অফলাইন / লোকাল</span>
@@ -248,7 +259,7 @@
                 </select>
             </div>
 
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+            <div id="hiddenBackupPanel" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
                 <p class="text-xs font-bold text-slate-800">📤 নির্ধারিত ফোনে সেটিংস পাঠানোর ব্যাকআপ</p>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="exportBackup()" class="py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">ব্যাকআপ কপি করুন</button>
