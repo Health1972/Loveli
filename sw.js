@@ -1,8 +1,10 @@
-const CACHE_VERSION = 'lovely-begum-health-v11';
+const CACHE_VERSION = 'lovely-begum-health-v12';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './sw.js'
+  './sw.js',
+  './manifest.json',
+  './icon.svg'
 ];
 
 self.addEventListener('install', (event) => {
