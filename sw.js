@@ -6,7 +6,8 @@ const CORE_ASSETS = [
   './manifest.json',
   './icon.svg',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './splash-photo.jpg'
 ];
 
 self.addEventListener('install', (event) => {
