@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "লাভলী বেগম হেলথ",
+  "short_name": "লাভলী হেলথ",
+  "description": "ওষুধ, খাবার, ব্যায়াম ও যত্নের দৈনিক সহায়ক",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
