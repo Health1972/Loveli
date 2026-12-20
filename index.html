@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f766e">
+    <title>লাভলী বেগম হেলথ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&family=Galada&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
+    <style>
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        html {
+            overflow-y: scroll;
+            scrollbar-gutter: stable;
+        }
+        body {
+            font-family: 'Galada', 'Hind Siliguri', cursive;
+            background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+            color: #0f172a;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100dvh;
+        }
+        .app-shell {
+            max-width: 480px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 12px 45px rgba(15, 23, 42, 0.14);
+            contain: layout style;
+        }
+        .hero-header {
+            background: linear-gradient(135deg, #115e59 0%, #0f766e 55%, #059669 100%);
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+        }
+        .card-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.05);
+        }
+        .pulse-ring {
+            will-change: transform;
+            animation: pulseRing 1.6s infinite ease-in-out;
+        }
+        @keyframes pulseRing {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <!-- Header -->
+    <header class="hero-header px-5 pt-5 pb-6 text-white">
+        <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+                <h1 class="text-xl font-bold leading-tight">লাভলী বেগম হেলথ</h1>
+                <p id="liveClock" class="text-xs text-teal-100 mt-0.5">লোড হচ্ছে...</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="testVoice()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold transition">
+                    🔊 ভয়েস টেস্ট
+                </button>
+                <button onclick="requestNotif()" id="notifBtn" class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold transition">
+                    🔔 অনুমতি
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="bg-white/15 border border-white/20 rounded-2xl p-3">
+                <p class="text-[11px] text-teal-100">আজকের ওষুধ</p>
+                <p id="medTotalCount" class="text-2xl font-bold mt-0.5">০</p>
+            </div>
+            <div class="bg-white/15 border border-white/20 rounded-2xl p-3">
+                <p class="text-[11px] text-teal-100">খাওয়া হয়েছে</p>
+                <p id="medDoneCount" class="text-2xl font-bold mt-0.5">০</p>
+            </div>
+            <div class="bg-white/15 border border-white/20 rounded-2xl p-3">
+                <p class="text-[11px] text-teal-100">ব্যায়াম বাকি</p>
+                <p id="exPendingCount" class="text-2xl font-bold mt-0.5">০</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 pt-4 pb-10 space-y-4">
+        <!-- Mode Switcher: Caregiver (Edit) vs Mother (Big Buttons) -->
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-200/80 rounded-2xl">
+            <button onclick="setMode('mother')" id="modeBtn-mother" class="py-2.5 rounded-xl bg-white text-teal-800 font-bold text-sm shadow-sm transition">
+                👵 সহজ ভিউ (বড় বাটন)
+            </button>
+            <button onclick="setMode('caregiver')" id="modeBtn-caregiver" class="py-2.5 rounded-xl text-slate-600 font-bold text-sm transition">
+                🛠️ ওষুধ/সময় সেট ও এডিট
+            </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="grid grid-cols-4 gap-1.5 text-xs">
+            <button onclick="setTab('meds')" id="tab-meds" class="py-2.5 rounded-xl bg-teal-700 text-white font-bold shadow-sm">💊 ওষুধ</button>
+            <button onclick="setTab('meals')" id="tab-meals" class="py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold">🍽️ খাবার</button>
+            <button onclick="setTab('exercises')" id="tab-exercises" class="py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold">🏃 ব্যায়াম</button>
+            <button onclick="setTab('history')" id="tab-history" class="py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold">📜 হিস্ট্রি</button>
+        </div>
+
+        
+        <!-- PWA Update Banner -->
+        <div id="pwaUpdateBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 shadow-sm">
+            <span class="text-xs font-bold">🔄 নতুন আপডেট এসেছে!</span>
+            <button onclick="applyPwaUpdate()" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold shrink-0">
+                এখনই আপডেট করুন
+            </button>
+        </div>
+
+        <!-- Toast -->
+        <div id="toast" class="hidden px-4 py-3 rounded-2xl text-xs font-bold shadow-sm"></div>
+
+        <!-- CAREGIVER FORM (Only visible in caregiver mode) -->
+        <div id="caregiverPanel" class="hidden card-box rounded-3xl p-4 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h2 class="text-sm font-bold text-slate-900">নতুন ওষুধ বা ব্যায়াম যোগ করুন</h2>
+                <button onclick="loadSampleMotherRoutine()" class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">
+                    উদাহরণ বসান
+                </button>
+            </div>
+
+            <!-- Add Medicine -->
+            <div id="caregiverMedCard" class="space-y-2.5 bg-teal-50/50 border border-teal-100 rounded-2xl p-3">
+                <p class="text-xs font-bold text-teal-900">💊 ওষুধের সময় ও নাম</p>
+                <input type="text" id="medNameInput" placeholder="ওষুধের নাম (যেমন: নাপা এক্সটেন্ড ৫০০)" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-teal-600">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] text-slate-600 font-bold mb-1">সময়</label>
+                        <input type="time" id="medTimeInput" value="08:00" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-teal-600">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-600 font-bold mb-1">খাওয়ার নিয়ম</label>
+                        <select id="medDoseInput" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold focus:outline-none focus:border-teal-600">
+                            <option value="সকাল — খাবারের আগে">সকাল — খাবারের আগে</option>
+                            <option value="সকাল — খাবারের পরে">সকাল — খাবারের পরে</option>
+                            <option value="দুপুর — খাবারের আগে">দুপুর — খাবারের আগে</option>
+                            <option value="দুপুর — খাবারের পরে">দুপুর — খাবারের পরে</option>
+                            <option value="রাত — খাবারের আগে">রাত — খাবারের আগে</option>
+                            <option value="রাত — খাবারের পরে">রাত — খাবারের পরে</option>
+                        </select>
+                    </div>
+                </div>
+                <input type="text" id="medColorInput" placeholder="চেনার সুবিধার রঙ/নোট (যেমন: নীল পাতার বড়ি)" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-teal-600">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] text-slate-600 font-bold mb-1">কোর্স কতদিন? (ঐচ্ছিক)</label>
+                        <input type="number" id="medCourseDaysInput" min="1" max="365" placeholder="যেমন: ১৪" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-teal-600">
+                    </div>
+                    <div class="flex items-end">
+                        <p class="text-[11px] text-slate-500 pb-2">খালি রাখলে চলমান ওষুধ হিসেবে থাকবে</p>
+                    </div>
+                </div>
+                <button onclick="addMedicine()" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition">
+                    + ওষুধ সেভ করুন
+                </button>
+            </div>
+
+            <!-- Add Meal -->
+            <div id="caregiverMealCard" class="hidden space-y-2.5 bg-amber-50/60 border border-amber-200/80 rounded-2xl p-3">
+                <p class="text-xs font-bold text-amber-950">🍽️ খাবারের সময় ও মেনু</p>
+                <input type="text" id="mealNameInput" placeholder="খাবারের নাম (যেমন: সকালের নাস্তা / দুপুরের খাবার)" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-amber-600">
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[11px] text-slate-600 font-bold mb-1">বেলা</label>
+                        <select id="mealSlotInput" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold focus:outline-none focus:border-amber-600">
+                            <option value="সকাল">সকাল</option>
+                            <option value="দুপুর">দুপুর</option>
+                            <option value="বিকাল">বিকাল</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-600 font-bold mb-1">সময়</label>
+                        <input type="time" id="mealTimeInput" value="07:30" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold focus:outline-none focus:border-amber-600">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-600 font-bold mb-1">বিবরণ</label>
+                        <input type="text" id="mealNoteInput" placeholder="যেমন: ভাত, মাছ" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold focus:outline-none focus:border-amber-600">
+                    </div>
+                </div>
+                <button onclick="addMeal()" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition">
+                    + খাবার সেভ করুন
+                </button>
+            </div>
+
+            <!-- Add Exercise -->
+            <div id="caregiverExerciseCard" class="hidden space-y-2.5 bg-emerald-50/50 border border-emerald-100 rounded-2xl p-3">
+                <p class="text-xs font-bold text-emerald-900">🏃 ডাক্তারের ব্যায়ামের সময়</p>
+                <input type="text" id="exNameInput" placeholder="ব্যায়ামের নাম (যেমন: হাত-পা হালকা নাড়ানো)" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-600">
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[11px] text-slate-600 font-bold mb-1">বেলা</label>
+                        <select id="exSlotInput" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold focus:outline-none focus:border-emerald-600">
+                            <option value="সকাল">সকাল</option>
+                            <option value="বিকাল">বিকাল</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-600 font-bold mb-1">সময়</label>
+                        <input type="time" id="exTimeInput" value="09:30" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold focus:outline-none focus:border-emerald-600">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-600 font-bold mb-1">কতক্ষণ</label>
+                        <input type="text" id="exDurationInput" placeholder="যেমন: ১০ মিনিট" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold focus:outline-none focus:border-emerald-600">
+                    </div>
+                </div>
+                <button onclick="addExercise()" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">
+                    + ব্যায়াম সেভ করুন
+                </button>
+            </div>
+
+
+            <!-- Offline-First Family Sync (Firebase Realtime Database) -->
+            <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                    <p class="text-xs font-bold text-teal-950">☁️ অফলাইন-ফার্স্ট লাইভ সিঙ্ক</p>
+                    <span id="syncStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">অফলাইন / লোকাল</span>
+                </div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">নেট না থাকলেও ওষুধ, খাবার, ব্যায়াম ও অ্যালার্ম কাজ করবে। নেট পেলে একই ফ্যামিলি কোডে অটো সিঙ্ক হবে।</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="familyCodeInput" placeholder="ফ্যামিলি কোড (যেমন: LOVELY-123)" class="bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold">
+                    <input type="text" id="firebaseUrlInput" placeholder="Firebase DB URL (https://...firebaseio.com)" class="bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="saveSyncConfigAndSync()" class="py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">সেভ ও সিঙ্ক করুন</button>
+                    <button onclick="pullFromCloud()" class="py-2 rounded-xl bg-white border border-teal-300 text-teal-900 text-xs font-bold">এখনই আনুন</button>
+                </div>
+            </div>
+
+            <!-- Backup / Restore JSON for sending to Mother -->
+            
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5">
+                <label class="block text-xs font-bold text-slate-800">🔤 ফন্ট নির্বাচন (Font)</label>
+                <select id="fontSelect" onchange="applyFont(this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold">
+                    <option value="'Galada', 'Hind Siliguri', cursive">Galada (হাতে লেখা স্টাইল - ডিফল্ট)</option>
+                    <option value="'Anek Bangla', 'Hind Siliguri', sans-serif">Anek Bangla (আধুনিক ও স্পষ্ট)</option>
+                    <option value="'Hind Siliguri', sans-serif">Hind Siliguri (সহজ পাঠ্য)</option>
+                    <option value="'Noto Sans Bengali', sans-serif">Noto Sans Bengali (পরিষ্কার)</option>
+                    <option value="'Tiro Bangla', serif">Tiro Bangla (ক্লাসিক)</option>
+                </select>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+                <p class="text-xs font-bold text-slate-800">📤 নির্ধারিত ফোনে সেটিংস পাঠানোর ব্যাকআপ</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportBackup()" class="py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">ব্যাকআপ কপি করুন</button>
+                    <button onclick="openImportBox()" class="py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-bold">ব্যাকআপ পেস্ট করুন</button>
+                </div>
+                <div id="importBox" class="hidden space-y-2 pt-1">
+                    <textarea id="importJsonArea" rows="3" placeholder="এখানে ব্যাকআপ কোড পেস্ট করুন..." class="w-full bg-white border border-slate-300 rounded-xl p-2 text-xs"></textarea>
+                    <button onclick="applyImportBackup()" class="w-full py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">সেটিংস চালু করুন</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEDS TAB -->
+        <div id="medsSection" class="space-y-3"></div>
+
+        <!-- MEALS TAB -->
+        <div id="mealsSection" class="hidden space-y-3"></div>
+
+        <!-- EXERCISES TAB -->
+        <div id="exercisesSection" class="hidden space-y-3"></div>
+
+        <!-- HISTORY TAB -->
+        <div id="historySection" class="hidden space-y-3">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-sm font-bold text-slate-900">দিনভিত্তিক ওষুধ ও ব্যায়ামের হিস্ট্রি</h2>
+                <button onclick="clearHistory()" class="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-xl">মুছুন</button>
+            </div>
+            <div id="historyList" class="space-y-3"></div>
+        </div>
+    </main>
+
+    <!-- Edit Medicine Modal -->
+    <div id="editMedModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-40">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">ওষুধের নাম ও সময় পরিবর্তন</h3>
+                <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold text-slate-600">✕</button>
+            </div>
+            <input type="hidden" id="editMedId">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">নতুন ওষুধের নাম</label>
+                <input type="text" id="editMedName" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">সময়</label>
+                    <input type="time" id="editMedTime" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">খাওয়ার নিয়ম</label>
+                    <input type="text" id="editMedDose" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">রঙ/নোট</label>
+                <input type="text" id="editMedColor" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">কোর্স কতদিন (খালি রাখলে চলমান)</label>
+                <input type="number" id="editMedCourseDays" min="1" max="365" placeholder="যেমন: ১৪" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold">
+            </div>
+            </div>
+            <button onclick="saveEditMed()" class="w-full py-3 rounded-2xl bg-teal-700 text-white font-bold text-sm">
+                ✅ আপডেট সেভ করুন
+            </button>
+        </div>
+    </div>
+
+    <!-- Full-Screen Alarm Overlay for Mother -->
+    <div id="alarmOverlay" class="fixed inset-0 bg-gradient-to-b from-rose-950 via-slate-900 to-slate-950 text-white hidden flex-col items-center justify-between p-7 z-50">
+        <div class="text-center mt-6">
+            <span id="alarmKindBadge" class="px-4 py-1.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-200 text-sm font-bold">ওষুধ খাওয়ার সময়</span>
+            <p id="alarmClockText" class="text-teal-200 text-xl font-bold mt-3">০৮:০০ AM</p>
+        </div>
+
+        <div class="text-center my-auto space-y-4">
+            <div class="w-28 h-28 mx-auto rounded-full bg-rose-600 flex items-center justify-center text-5xl pulse-ring">💊</div>
+            <h2 id="alarmTitleText" class="text-3xl font-bold leading-snug px-2">নাপা এক্সটেন্ড ৫০০</h2>
+            <p id="alarmSubtitleText" class="text-base text-slate-200 bg-white/10 px-4 py-2 rounded-2xl inline-block">সকালের নাস্তার পর ১টি</p>
+        </div>
+
+        <div class="w-full space-y-3 mb-4">
+            <button onclick="confirmAlarmDone()" class="w-full py-5 rounded-3xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xl shadow-xl transition">
+                ✅ হ্যাঁ, খেয়েছি / করেছি
+            </button>
+            <button onclick="snoozeAlarm()" class="w-full py-3.5 rounded-2xl bg-white/15 text-white font-bold text-base">
+                💤 ১০ মিনিট পর আবার ডাকুন
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'maa_care_items_v1';
+    const HISTORY_KEY = 'maa_care_history_v1';
+
+    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let historyLogs = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    let mode = 'mother';
+    let currentTab = 'meds';
+    let activeAlarmItem = null;
+    let alarmTimer = null;
+    let audioCtx = null;
+
+    function enToBn(v) {
+        const bn = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+        return String(v).replace(/\d/g, d => bn[d]);
+    }
+    function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function format12hBn(timeStr) {
+        if (!timeStr) return '';
+        const [h, m] = timeStr.split(':').map(Number);
+        const period = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 || 12;
+        return `${enToBn(String(h12).padStart(2,'0'))}:${enToBn(String(m).padStart(2,'0'))} ${period}`;
+    }
+
+    function showToast(msg, type = 'success') {
+        const el = document.getElementById('toast');
+        el.className = `px-4 py-3 rounded-2xl text-xs font-bold shadow-sm ${type === 'error' ? 'bg-rose-50 border border-rose-200 text-rose-800' : 'bg-teal-50 border border-teal-200 text-teal-900'}`;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        setTimeout(() => el.classList.add('hidden'), 4000);
+    }
+
+    let lastClockText = '';
+    function updateClock() {
+        const now = new Date();
+        const text = now.toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        if (text !== lastClockText) {
+            lastClockText = text;
+            document.getElementById('liveClock').textContent = text;
+        }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function initAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playChime() {
+        initAudio();
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.15);
+            g.gain.setValueAtTime(0.001, now + i * 0.15);
+            g.gain.exponentialRampToValueAtTime(0.28, now + i * 0.15 + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.15 + 0.5);
+            osc.connect(g);
+            g.connect(audioCtx.destination);
+            osc.start(now + i * 0.15);
+            osc.stop(now + i * 0.15 + 0.55);
+        });
+    }
+    function speakBn(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'bn-BD';
+            u.rate = 0.9;
+            window.speechSynthesis.speak(u);
+        }
+    }
+    function testVoice() {
+        playChime();
+        setTimeout(() => speakBn('আপনার ওষুধ ও ব্যায়ামের ভয়েস ঠিকমতো কাজ করছে।'), 650);
+        showToast('🔊 ভয়েস টেস্ট চলছে...');
+    }
+    function requestNotif() {
+        if ('Notification' in window) {
+            Notification.requestPermission().then(p => {
+                if (p === 'granted') {
+                    document.getElementById('notifBtn').textContent = '✅ চালু';
+                    showToast('✅ নোটিফিকেশন অনুমতি দেওয়া হয়েছে।');
+                } else {
+                    showToast('⚠️ ব্রাউজার সেটিংস থেকে নোটিফিকেশন চালু করুন।', 'error');
+                }
+            });
+        }
+    }
+
+    function saveAll() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
+        renderCounts();
+        renderCurrentTab();
+    }
+
+    function renderCounts() {
+        const tKey = todayKey();
+        const meds = items.filter(i => i.kind === 'med');
+        const exs = items.filter(i => i.kind === 'exercise');
+        const medsDone = meds.filter(i => i.lastDoneDate === tKey).length;
+        const exPending = exs.filter(i => i.lastDoneDate !== tKey).length;
+
+        document.getElementById('medTotalCount').textContent = enToBn(meds.length);
+        document.getElementById('medDoneCount').textContent = enToBn(medsDone);
+        document.getElementById('exPendingCount').textContent = enToBn(exPending);
+    }
+
+    function setMode(m) {
+        mode = m;
+        document.getElementById('caregiverPanel').classList.toggle('hidden', m !== 'caregiver');
+        updateCaregiverFormVisibility();
+        document.getElementById('modeBtn-mother').className = m === 'mother'
+            ? 'py-2.5 rounded-xl bg-white text-teal-800 font-bold text-sm shadow-sm transition'
+            : 'py-2.5 rounded-xl text-slate-600 font-bold text-sm transition';
+        document.getElementById('modeBtn-caregiver').className = m === 'caregiver'
+            ? 'py-2.5 rounded-xl bg-white text-teal-800 font-bold text-sm shadow-sm transition'
+            : 'py-2.5 rounded-xl text-slate-600 font-bold text-sm transition';
+        renderCurrentTab();
+    }
+
+    function updateCaregiverFormVisibility() {
+        const medCard = document.getElementById('caregiverMedCard');
+        const mealCard = document.getElementById('caregiverMealCard');
+        const exCard = document.getElementById('caregiverExerciseCard');
+        if (!medCard || !mealCard || !exCard) return;
+
+        if (currentTab === 'meds') {
+            medCard.classList.remove('hidden');
+            mealCard.classList.add('hidden');
+            exCard.classList.add('hidden');
+        } else if (currentTab === 'meals') {
+            medCard.classList.add('hidden');
+            mealCard.classList.remove('hidden');
+            exCard.classList.add('hidden');
+        } else if (currentTab === 'exercises') {
+            medCard.classList.add('hidden');
+            mealCard.classList.add('hidden');
+            exCard.classList.remove('hidden');
+        } else {
+            medCard.classList.add('hidden');
+            mealCard.classList.add('hidden');
+            exCard.classList.add('hidden');
+        }
+    }
+
+    function setTab(t) {
+        currentTab = t;
+        ['meds', 'meals', 'exercises', 'history'].forEach(k => {
+            document.getElementById(`${k}Section`).classList.toggle('hidden', k !== t);
+            document.getElementById(`tab-${k}`).className = k === t
+                ? 'py-2.5 rounded-xl bg-teal-700 text-white font-bold shadow-sm'
+                : 'py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold';
+        });
+        updateCaregiverFormVisibility();
+        renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+        if (currentTab === 'meds') renderMeds();
+        else if (currentTab === 'meals') renderMeals();
+        else if (currentTab === 'exercises') renderExercises();
+        else renderHistory();
+    }
+
+    function addMeal() {
+        const name = document.getElementById('mealNameInput').value.trim();
+        const slot = document.getElementById('mealSlotInput').value;
+        const time = document.getElementById('mealTimeInput').value;
+        const note = document.getElementById('mealNoteInput').value.trim();
+        if (!name || !time) return showToast('⚠️ খাবারের নাম ও সময় দিন।', 'error');
+
+        items.push({ id: Date.now(), kind: 'meal', name, slot, time, note, lastDoneDate: null, lastAlarmDate: null });
+        document.getElementById('mealNameInput').value = '';
+        document.getElementById('mealNoteInput').value = '';
+        saveAll();
+        showToast(`✅ "${name}" (${slot}) খাবারের রুটিন সেভ হয়েছে।`);
+    }
+
+    function addMedicine() {
+        const name = document.getElementById('medNameInput').value.trim();
+        const time = document.getElementById('medTimeInput').value;
+        const dose = document.getElementById('medDoseInput').value;
+        const color = document.getElementById('medColorInput').value.trim();
+        const courseDaysRaw = document.getElementById('medCourseDaysInput')?.value.trim();
+        const courseDays = courseDaysRaw ? Math.max(1, parseInt(courseDaysRaw, 10) || 0) : null;
+        if (!name || !time) return showToast('⚠️ ওষুধের নাম ও সময় দিন।', 'error');
+
+        items.push({
+            id: Date.now(),
+            kind: 'med',
+            name,
+            time,
+            dose,
+            color,
+            courseDays,
+            courseStartDate: courseDays ? todayKey() : null,
+            courseCompletedDismissed: false,
+            lastDoneDate: null,
+            lastAlarmDate: null
+        });
+        document.getElementById('medNameInput').value = '';
+        document.getElementById('medColorInput').value = '';
+        if (document.getElementById('medCourseDaysInput')) document.getElementById('medCourseDaysInput').value = '';
+        saveAll();
+        showToast(courseDays ? `✅ "${name}" (${enToBn(courseDays)} দিনের কোর্স) সেভ হয়েছে।` : `✅ "${name}" সেভ হয়েছে।`);
+    }
+
+    function addExercise() {
+        const name = document.getElementById('exNameInput').value.trim();
+        const slot = document.getElementById('exSlotInput').value;
+        const time = document.getElementById('exTimeInput').value;
+        const duration = document.getElementById('exDurationInput').value.trim() || '১০ মিনিট';
+        if (!name || !time) return showToast('⚠️ ব্যায়ামের নাম ও সময় দিন।', 'error');
+
+        items.push({ id: Date.now(), kind: 'exercise', name, slot, time, duration, lastDoneDate: null, lastAlarmDate: null });
+        document.getElementById('exNameInput').value = '';
+        document.getElementById('exDurationInput').value = '';
+        saveAll();
+        showToast(`✅ "${name}" (${slot}) ব্যায়াম সেভ হয়েছে।`);
+    }
+
+    function openEditModal(id) {
+        const it = items.find(x => x.id === id);
+        if (!it) return;
+        document.getElementById('editMedId').value = it.id;
+        document.getElementById('editMedName').value = it.name;
+        document.getElementById('editMedTime').value = it.time;
+        document.getElementById('editMedDose').value = it.dose || it.note || it.duration || '';
+        document.getElementById('editMedColor').value = it.color || '';
+        const courseEl = document.getElementById('editMedCourseDays');
+        if (courseEl) courseEl.value = it.courseDays || '';
+        document.getElementById('editMedModal').classList.remove('hidden');
+        document.getElementById('editMedModal').classList.add('flex');
+    }
+    function closeEditModal() {
+        document.getElementById('editMedModal').classList.add('hidden');
+        document.getElementById('editMedModal').classList.remove('flex');
+    }
+    function saveEditMed() {
+        const id = Number(document.getElementById('editMedId').value);
+        const it = items.find(x => x.id === id);
+        if (!it) return;
+        const newName = document.getElementById('editMedName').value.trim();
+        const newTime = document.getElementById('editMedTime').value;
+        if (!newName || !newTime) return showToast('⚠️ নাম ও সময় খালি রাখা যাবে না।', 'error');
+        it.name = newName;
+        it.time = newTime;
+        if (it.kind === 'med') {
+            it.dose = document.getElementById('editMedDose').value.trim();
+            it.color = document.getElementById('editMedColor').value.trim();
+            const cRaw = document.getElementById('editMedCourseDays')?.value.trim();
+            const newDays = cRaw ? Math.max(1, parseInt(cRaw, 10) || 0) : null;
+            it.courseDays = newDays;
+            if (newDays && !it.courseStartDate) it.courseStartDate = todayKey();
+            if (!newDays) {
+                it.courseStartDate = null;
+                it.courseCompletedDismissed = false;
+            }
+        } else if (it.kind === 'meal') {
+            it.note = document.getElementById('editMedDose').value.trim();
+        } else {
+            it.duration = document.getElementById('editMedDose').value.trim();
+        }
+        closeEditModal();
+        saveAll();
+        showToast('✅ ওষুধের তথ্য আপডেট হয়েছে।');
+    }
+
+    function markDone(id) {
+        const it = items.find(x => x.id === id);
+        if (!it) return;
+        const now = new Date();
+        it.lastDoneDate = todayKey();
+        historyLogs.unshift({
+            id: Date.now() + Math.random(),
+            dateKey: todayKey(),
+            dateLabel: now.toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+            timeLabel: now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }),
+            kind: it.kind,
+            name: it.name,
+            detail: it.kind === 'med' ? (it.dose || '') : (it.kind === 'meal' ? ([it.slot, it.note].filter(Boolean).join(' • ')) : ([it.slot, it.duration].filter(Boolean).join(' • ')))
+        });
+        saveAll();
+        showToast(`✅ "${it.name}" সম্পন্ন হিসেবে হিস্ট্রিতে জমা হয়েছে।`);
+    }
+
+    function deleteItem(id) {
+        items = items.filter(x => x.id !== id);
+        saveAll();
+    }
+
+
+    function parseKeyToDate(key) {
+        if (!key) return null;
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1);
+    }
+    function getCourseStatus(m) {
+        if (m.kind !== 'med' || !m.courseDays) return null;
+        const start = parseKeyToDate(m.courseStartDate || todayKey());
+        const now = parseKeyToDate(todayKey());
+        const diffDays = Math.floor((now - start) / 86400000) + 1;
+        const dayNum = Math.max(1, diffDays);
+        const expired = dayNum > m.courseDays;
+        const remaining = Math.max(0, m.courseDays - dayNum + 1);
+        return { courseDays: m.courseDays, dayNum, expired, remaining };
+    }
+    function stopExpiredCourse(id) {
+        items = items.filter(x => x.id !== id);
+        saveAll();
+        showToast('🛑 কোর্স শেষ হওয়ায় ওষুধটি তালিকা থেকে সরানো হয়েছে।');
+    }
+    function continueCourseAnotherWeek(id, extraDays = 7) {
+        const it = items.find(x => x.id === id);
+        if (!it) return;
+        it.courseDays = (it.courseDays || 0) + extraDays;
+        it.courseCompletedDismissed = false;
+        saveAll();
+        showToast(`✅ কোর্স আরও ${enToBn(extraDays)} দিন বাড়ানো হয়েছে।`);
+    }
+
+    function renderMeds() {
+        const tKey = todayKey();
+        const meds = items.filter(i => i.kind === 'med').sort((a, b) => a.time.localeCompare(b.time));
+        const box = document.getElementById('medsSection');
+        if (!meds.length) {
+            box.innerHTML = `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো ওষুধ সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে ওষুধ যোগ করুন।</div>`;
+            return;
+        }
+        box.innerHTML = meds.map(m => {
+            const done = m.lastDoneDate === tKey;
+            const cs = getCourseStatus(m);
+            const courseBadge = cs
+                ? (cs.expired
+                    ? `<span class="text-xs font-extrabold text-rose-800 bg-rose-100 px-2.5 py-1 rounded-full">⚠️ ${enToBn(cs.courseDays)} দিনের কোর্স শেষ</span>`
+                    : `<span class="text-xs font-extrabold text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-full">📅 দিন ${enToBn(cs.dayNum)}/${enToBn(cs.courseDays)}</span>`)
+                : '';
+            const courseAlertBox = (cs && cs.expired) ? `
+                <div class="mt-3 bg-rose-50 border border-rose-200 rounded-2xl p-3 space-y-2">
+                    <p class="text-xs font-bold text-rose-900">⚠️ নির্ধারিত ${enToBn(cs.courseDays)} দিনের কোর্স শেষ হয়েছে। ডাক্তারের পরামর্শ ছাড়া নিজে থেকে চালিয়ে যাবেন না।</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="stopExpiredCourse(${m.id})" class="py-2 rounded-xl bg-rose-700 text-white text-xs font-bold">🛑 কোর্স বন্ধ / মুছুন</button>
+                        <button onclick="continueCourseAnotherWeek(${m.id}, 7)" class="py-2 rounded-xl bg-white border border-rose-300 text-rose-900 text-xs font-bold">+৭ দিন বাড়ান</button>
+                    </div>
+                </div>
+            ` : '';
+            return `
+                <div class="card-box rounded-3xl p-4 border-l-4 ${(cs && cs.expired) ? 'border-l-rose-600 bg-rose-50/30' : (done ? 'border-l-emerald-500 bg-emerald-50/40' : 'border-l-teal-600')}">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-xs font-extrabold text-teal-800 bg-teal-50 px-2.5 py-1 rounded-full">🕒 ${format12hBn(m.time)}</span>
+                                ${courseBadge}
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 mt-2">${esc(m.name)}</h3>
+                            <p class="text-sm text-slate-600 font-semibold mt-0.5">${esc(m.dose || '')}</p>
+                            ${m.color ? `<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1 mt-2 inline-block">🎨 ${esc(m.color)}</p>` : ''}
+                        </div>
+                        ${mode === 'caregiver' ? `
+                        <div class="flex flex-col gap-1.5">
+                            <button onclick="openEditModal(${m.id})" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800">✏️ এডিট</button>
+                            <button onclick="deleteItem(${m.id})" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700">🗑️ মুছুন</button>
+                        </div>` : ''}
+                    </div>
+                    ${courseAlertBox}
+                    <div class="mt-3">
+                        ${done
+                            ? `<div class="w-full py-3 rounded-2xl bg-emerald-100 text-emerald-900 font-bold text-center text-sm">✅ আজকের ওষুধ খাওয়া হয়েছে</div>`
+                            : `<button onclick="markDone(${m.id})" class="w-full py-4 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-base shadow-sm transition">✅ ওষুধ খেয়েছি</button>`
+                        }
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderMeals() {
+        const tKey = todayKey();
+        const meals = items.filter(i => i.kind === 'meal').sort((a, b) => a.time.localeCompare(b.time));
+        const box = document.getElementById('mealsSection');
+        if (!meals.length) {
+            box.innerHTML = `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো খাবারের সময় সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে খাবার যোগ করুন।</div>`;
+            return;
+        }
+        box.innerHTML = meals.map(m => {
+            const done = m.lastDoneDate === tKey;
+            return `
+                <div class="card-box rounded-3xl p-4 border-l-4 ${done ? 'border-l-emerald-500 bg-emerald-50/40' : 'border-l-amber-500'}">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-extrabold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-full">${m.slot ? esc(m.slot) + " • " : ""}🕒 ${format12hBn(m.time)}</span>
+                            <h3 class="text-xl font-bold text-slate-900 mt-2">${esc(m.name)}</h3>
+                            ${m.note ? `<p class="text-sm text-slate-600 font-semibold mt-0.5">🥗 ${esc(m.note)}</p>` : ''}
+                        </div>
+                        ${mode === 'caregiver' ? `
+                        <div class="flex flex-col gap-1.5">
+                            <button onclick="openEditModal(${m.id})" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800">✏️ এডিট</button>
+                            <button onclick="deleteItem(${m.id})" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700">🗑️ মুছুন</button>
+                        </div>` : ''}
+                    </div>
+                    <div class="mt-3">
+                        ${done
+                            ? `<div class="w-full py-3 rounded-2xl bg-emerald-100 text-emerald-900 font-bold text-center text-sm">✅ আজকের খাবার খাওয়া হয়েছে</div>`
+                            : `<button onclick="markDone(${m.id})" class="w-full py-4 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-base shadow-sm transition">✅ খাবার খেয়েছি</button>`
+                        }
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderExercises() {
+        const tKey = todayKey();
+        const exs = items.filter(i => i.kind === 'exercise').sort((a, b) => a.time.localeCompare(b.time));
+        const box = document.getElementById('exercisesSection');
+        if (!exs.length) {
+            box.innerHTML = `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো ব্যায়াম সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে ব্যায়াম যোগ করুন।</div>`;
+            return;
+        }
+        box.innerHTML = exs.map(e => {
+            const done = e.lastDoneDate === tKey;
+            return `
+                <div class="card-box rounded-3xl p-4 border-l-4 ${done ? 'border-l-emerald-500 bg-emerald-50/40' : 'border-l-emerald-600'}">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-extrabold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">${e.slot ? esc(e.slot) + " • " : ""}🕒 ${format12hBn(e.time)} • ${esc(e.duration || '')}</span>
+                            <h3 class="text-xl font-bold text-slate-900 mt-2">${esc(e.name)}</h3>
+                        </div>
+                        ${mode === 'caregiver' ? `
+                        <div class="flex flex-col gap-1.5">
+                            <button onclick="openEditModal(${e.id})" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800">✏️ এডিট</button>
+                            <button onclick="deleteItem(${e.id})" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700">🗑️ মুছুন</button>
+                        </div>` : ''}
+                    </div>
+                    <div class="mt-3">
+                        ${done
+                            ? `<div class="w-full py-3 rounded-2xl bg-emerald-100 text-emerald-900 font-bold text-center text-sm">✅ আজকের ব্যায়াম সম্পন্ন</div>`
+                            : `<button onclick="markDone(${e.id})" class="w-full py-4 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-base shadow-sm transition">✅ ব্যায়াম করেছি</button>`
+                        }
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderHistory() {
+        const box = document.getElementById('historyList');
+        if (!historyLogs.length) {
+            box.innerHTML = `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো হিস্ট্রি জমা হয়নি।</div>`;
+            return;
+        }
+        const groups = {};
+        historyLogs.forEach(h => {
+            if (!groups[h.dateKey]) groups[h.dateKey] = { label: h.dateLabel, rows: [] };
+            groups[h.dateKey].rows.push(h);
+        });
+        box.innerHTML = Object.keys(groups).sort((a, b) => b.localeCompare(a)).map(k => `
+            <div class="card-box rounded-2xl p-4 space-y-2">
+                <p class="text-xs font-extrabold text-teal-900 border-b border-slate-100 pb-2">📅 ${esc(groups[k].label)}</p>
+                ${groups[k].rows.map(r => `
+                    <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 text-xs">
+                        <div>
+                            <p class="font-bold text-slate-900">${r.kind === 'med' ? '💊' : (r.kind === 'meal' ? '🍽️' : '🏃')} ${esc(r.name)}</p>
+                            <p class="text-[11px] text-slate-500">${esc(r.detail)}</p>
+                        </div>
+                        <span class="font-bold text-teal-700">🕒 ${esc(r.timeLabel)}</span>
+                    </div>
+                `).join('')}
+            </div>
+        `).join('');
+    }
+
+    function clearHistory() {
+        historyLogs = [];
+        saveAll();
+        showToast('🗑️ হিস্ট্রি মুছে ফেলা হয়েছে।');
+    }
+
+    function loadSampleMotherRoutine() {
+        const sample = [
+            { id: Date.now() + 1, kind: 'med', name: 'সকালের প্রেসারের ওষুধ', time: '08:00', dose: 'সকালের নাস্তার পর ১টি', color: 'সাদা ছোট বড়ি', lastDoneDate: null, lastAlarmDate: null },
+            { id: Date.now() + 2, kind: 'exercise', name: 'হাত-পা হালকা নাড়ানো', time: '09:30', duration: '১০ মিনিট', lastDoneDate: null, lastAlarmDate: null },
+            { id: Date.now() + 3, kind: 'med', name: 'রাতের ওষুধ', time: '21:00', dose: 'রাতের খাবারের পর ১টি', color: 'নীল পাতার বড়ি', lastDoneDate: null, lastAlarmDate: null }
+        ];
+        items = items.concat(sample);
+        saveAll();
+        showToast('✅ উদাহরণ রুটিন যোগ হয়েছে।');
+    }
+
+    function exportBackup() {
+        const data = JSON.stringify({ items, historyLogs });
+        navigator.clipboard?.writeText(data).then(() => showToast('📋 ব্যাকআপ কোড কপি হয়েছে! হোয়াটসঅ্যাপে নির্ধারিত ফোনে পাঠান।'));
+    }
+    function openImportBox() {
+        document.getElementById('importBox').classList.toggle('hidden');
+    }
+    function applyImportBackup() {
+        try {
+            const raw = document.getElementById('importJsonArea').value.trim();
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.items)) items = parsed.items;
+            if (Array.isArray(parsed.historyLogs)) historyLogs = parsed.historyLogs;
+            saveAll();
+            document.getElementById('importBox').classList.add('hidden');
+            showToast('✅ ব্যাকআপ থেকে ওষুধ ও সময় চালু হয়েছে!');
+        } catch {
+            showToast('⚠️ সঠিক ব্যাকআপ কোড দিন।', 'error');
+        }
+    }
+
+    function triggerAlarmOverlay(it) {
+        activeAlarmItem = it;
+        document.getElementById('alarmKindBadge').textContent = it.kind === 'med' ? '💊 ওষুধ খাওয়ার সময়' : (it.kind === 'meal' ? '🍽️ খাবার খাওয়ার সময়' : '🏃 ব্যায়ামের সময়');
+        document.getElementById('alarmClockText').textContent = format12hBn(it.time);
+        document.getElementById('alarmTitleText').textContent = it.name;
+        document.getElementById('alarmSubtitleText').textContent = it.kind === 'med' ? (it.dose || '') : (it.kind === 'meal' ? (it.note || '') : (it.duration || ''));
+        document.getElementById('alarmOverlay').classList.remove('hidden');
+        document.getElementById('alarmOverlay').classList.add('flex');
+
+        const say = () => {
+            playChime();
+            const msg = it.kind === 'med'
+                ? `আপনার ${it.name} খাওয়ার সময় হয়েছে। ${it.dose || ''}`
+                : (it.kind === 'meal'
+                    ? `আপনার ${it.name} খাওয়ার সময় হয়েছে। ${it.note || ''}`
+                    : `আপনার ${it.name} ব্যায়ামের সময় হয়েছে।`);
+            setTimeout(() => speakBn(msg), 650);
+        };
+        say();
+        if (alarmTimer) clearInterval(alarmTimer);
+        alarmTimer = setInterval(say, 7000);
+
+        if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('কেয়ার রিমাইন্ডার', { body: `${it.name} — ${format12hBn(it.time)}` });
+        }
+    }
+
+    function confirmAlarmDone() {
+        if (alarmTimer) clearInterval(alarmTimer);
+        window.speechSynthesis.cancel();
+        document.getElementById('alarmOverlay').classList.add('hidden');
+        document.getElementById('alarmOverlay').classList.remove('flex');
+        if (activeAlarmItem) {
+            markDone(activeAlarmItem.id);
+            activeAlarmItem = null;
+        }
+    }
+
+    function snoozeAlarm() {
+        if (alarmTimer) clearInterval(alarmTimer);
+        window.speechSynthesis.cancel();
+        document.getElementById('alarmOverlay').classList.add('hidden');
+        document.getElementById('alarmOverlay').classList.remove('flex');
+        if (activeAlarmItem) {
+            const d = new Date(Date.now() + 10 * 60000);
+            activeAlarmItem.time = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+            activeAlarmItem.lastAlarmDate = null;
+            saveAll();
+            showToast('💤 ১০ মিনিট পর আবার মনে করানো হবে।');
+            activeAlarmItem = null;
+        }
+    }
+
+    let lastCheckedMinute = '';
+    setInterval(() => {
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        const tKey = todayKey();
+        const stamp = `${tKey}_${hhmm}`;
+        if (stamp === lastCheckedMinute || activeAlarmItem) return;
+        lastCheckedMinute = stamp;
+
+        let changed = false;
+        for (const it of items) {
+            const cs = getCourseStatus(it);
+            if (cs && cs.expired) continue;
+            if (it.time === hhmm && it.lastDoneDate !== tKey && it.lastAlarmDate !== tKey) {
+                it.lastAlarmDate = tKey;
+                changed = true;
+                triggerAlarmOverlay(it);
+                break;
+            }
+        }
+        if (changed) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+            renderCounts();
+        }
+    }, 2000);
+
+
+    function applyFont(fontStack) {
+        document.body.style.fontFamily = fontStack;
+        localStorage.setItem('maa_care_font_v1', fontStack);
+    }
+    const savedFont = localStorage.getItem('maa_care_font_v1') || "'Galada', 'Hind Siliguri', cursive";
+    document.body.style.fontFamily = savedFont;
+    const sel = document.getElementById('fontSelect');
+    if (sel) sel.value = savedFont;
+
+    updateCaregiverFormVisibility();
+    renderCounts();
+    renderCurrentTab();
+
+    const SYNC_CFG_KEY = 'maa_care_sync_cfg_v1';
+    const SYNC_DIRTY_KEY = 'maa_care_sync_dirty_v1';
+    let syncCfg = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || '{"code":"","url":"","updatedAt":0}');
+    let isDirty = localStorage.getItem(SYNC_DIRTY_KEY) === '1';
+
+    function updateSyncBadge(text, cls) {
+        const el = document.getElementById('syncStatusBadge');
+        if (!el) return;
+        el.textContent = text;
+        el.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${cls}`;
+    }
+
+    function loadSyncInputs() {
+        const c = document.getElementById('familyCodeInput');
+        const u = document.getElementById('firebaseUrlInput');
+        if (c) c.value = syncCfg.code || '';
+        if (u) u.value = syncCfg.url || '';
+        if (!syncCfg.code || !syncCfg.url) {
+            updateSyncBadge('অফলাইন / লোকাল', 'bg-slate-200 text-slate-700');
+        } else if (!navigator.onLine) {
+            updateSyncBadge('নেট নেই (কিউড)', 'bg-amber-100 text-amber-900');
+        } else if (isDirty) {
+            updateSyncBadge('সিঙ্ক বাকি...', 'bg-amber-100 text-amber-900');
+        } else {
+            updateSyncBadge('সিঙ্ক যুক্ত', 'bg-emerald-100 text-emerald-900');
+        }
+    }
+
+    function getCloudEndpoint() {
+        const base = String(syncCfg.url || '').trim().replace(/\/+$/, '');
+        const code = encodeURIComponent(String(syncCfg.code || '').trim());
+        if (!base || !code) return null;
+        return `${base}/families/${code}.json`;
+    }
+
+    async function pushToCloud(silent = false) {
+        const endpoint = getCloudEndpoint();
+        if (!endpoint) return;
+        if (!navigator.onLine) {
+            isDirty = true;
+            localStorage.setItem(SYNC_DIRTY_KEY, '1');
+            updateSyncBadge('নেট নেই (কিউড)', 'bg-amber-100 text-amber-900');
+            return;
+        }
+        try {
+            updateSyncBadge('সিঙ্ক হচ্ছে...', 'bg-sky-100 text-sky-900');
+            const payload = {
+                items,
+                historyLogs,
+                updatedAt: Date.now()
+            };
+            const res = await fetch(endpoint, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            syncCfg.updatedAt = payload.updatedAt;
+            localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg));
+            isDirty = false;
+            localStorage.setItem(SYNC_DIRTY_KEY, '0');
+            updateSyncBadge('সিঙ্ক যুক্ত', 'bg-emerald-100 text-emerald-900');
+            if (!silent) showToast('☁️ ক্লাউডে আপডেট সিঙ্ক হয়েছে।');
+        } catch {
+            isDirty = true;
+            localStorage.setItem(SYNC_DIRTY_KEY, '1');
+            updateSyncBadge('অফলাইন কিউ', 'bg-amber-100 text-amber-900');
+            if (!silent) showToast('⚠️ নেট সমস্যার কারণে লোকাল সেভ আছে, পরে সিঙ্ক হবে।', 'error');
+        }
+    }
+
+    async function pullFromCloud(silent = false) {
+        const endpoint = getCloudEndpoint();
+        if (!endpoint || !navigator.onLine) {
+            loadSyncInputs();
+            if (!silent) showToast('⚠️ নেট সংযোগ নেই, লোকাল ডেটা দেখানো হচ্ছে।', 'error');
+            return;
+        }
+        try {
+            const res = await fetch(endpoint);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (!data) {
+                if (items.length || historyLogs.length) await pushToCloud(true);
+                return;
+            }
+            const cloudTime = Number(data.updatedAt || 0);
+            if (isDirty && Number(syncCfg.updatedAt || 0) >= cloudTime) {
+                await pushToCloud(silent);
+                return;
+            }
+            if (cloudTime > Number(syncCfg.updatedAt || 0)) {
+                if (Array.isArray(data.items)) items = data.items;
+                if (Array.isArray(data.historyLogs)) historyLogs = data.historyLogs;
+                syncCfg.updatedAt = cloudTime;
+                localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
+                renderCounts();
+                renderCurrentTab();
+                if (!silent) showToast('☁️ মায়ের/পরিবারের নতুন আপডেট এসেছে।');
+            }
+            updateSyncBadge('সিঙ্ক যুক্ত', 'bg-emerald-100 text-emerald-900');
+        } catch {
+            updateSyncBadge('অফলাইন / লোকাল', 'bg-slate-200 text-slate-700');
+        }
+    }
+
+    function saveSyncConfigAndSync() {
+        const code = (document.getElementById('familyCodeInput')?.value || '').trim();
+        const url = (document.getElementById('firebaseUrlInput')?.value || '').trim();
+        if (!code || !url) {
+            return showToast('⚠️ ফ্যামিলি কোড ও Firebase DB URL দিন।', 'error');
+        }
+        syncCfg = { code, url, updatedAt: Number(syncCfg.updatedAt || 0) };
+        localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg));
+        isDirty = true;
+        localStorage.setItem(SYNC_DIRTY_KEY, '1');
+        pullFromCloud(false);
+    }
+
+    const _origSaveAll = saveAll;
+    saveAll = function() {
+        const nowTs = Date.now();
+        syncCfg.updatedAt = nowTs;
+        localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg));
+        isDirty = true;
+        localStorage.setItem(SYNC_DIRTY_KEY, '1');
+        _origSaveAll();
+        pushToCloud(true);
+    };
+
+    window.addEventListener('online', () => {
+        loadSyncInputs();
+        pullFromCloud(true);
+    });
+    window.addEventListener('offline', () => loadSyncInputs());
+    setInterval(() => {
+        if (navigator.onLine && getCloudEndpoint()) pullFromCloud(true);
+    }, 25000);
+    loadSyncInputs();
+    if (navigator.onLine && getCloudEndpoint()) pullFromCloud(true);
+
+
+    // Service Worker Registration & Update Check (GitHub Pages)
+    let waitingSwReg = null;
+    function applyPwaUpdate() {
+        if (waitingSwReg && waitingSwReg.waiting) {
+            waitingSwReg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+        window.location.reload();
+    }
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').then((reg) => {
+                waitingSwReg = reg;
+                reg.addEventListener('updatefound', () => {
+                    const newWorker = reg.installing;
+                    if (!newWorker) return;
+                    newWorker.addEventListener('statechange', () => {
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                            document.getElementById('pwaUpdateBanner')?.classList.remove('hidden');
+                        }
+                    });
+                });
+                setInterval(() => reg.update().catch(() => {}), 60000);
+            }).catch(() => {});
+        });
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (refreshing) return;
+            refreshing = true;
+            window.location.reload();
+        });
+    }
+
+</script>
+</body>
+</html>
