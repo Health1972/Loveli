@@ -157,19 +157,18 @@
 </div>
 <div id="loveliAccountBar" style="display:none!important;position:fixed;right:10px;top:10px;z-index:90;align-items:center;gap:6px">
  <span id="loveliDisplayName" style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;color:#115e59"></span>
- <button id="loveliLogoutBtn" style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700">লগআউট</button>
 </div>
 
 <div id="lovelySplash" aria-label="আল্লাহু আকবার"><div class="splash-takbir">আল্লাহু আকবার</div></div>
 <div class="app-shell">
     <!-- Header -->
     <header class="hero-header px-5 pt-5 pb-6 text-white">
-        <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
             <div class="min-w-0">
-                <h1 class="text-xl font-bold leading-tight">লাভলী বেগম হেলথ</h1>
-                <button type="button" id="liveClock" onclick="openCalendarPage()" aria-label="ক্যালেন্ডার খুলুন" class="block w-full text-left text-xs text-teal-100 mt-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg">লোড হচ্ছে...</button>
+                <h1 class="text-2xl font-extrabold tracking-wide leading-snug">লাভলী বেগম হেলথ</h1>
+                <button type="button" id="liveClock" onclick="openCalendarPage()" aria-label="ক্যালেন্ডার খুলুন" class="block w-full text-left text-sm text-teal-50 mt-1.5 leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg">লোড হচ্ছে...</button>
             </div>
-            <div id="prayerCountdown" class="shrink-0 w-[164px] min-w-[164px] text-center text-[11px] leading-tight text-white bg-white/15 border border-white/20 rounded-xl px-2.5 py-2" aria-live="off">
+            <div id="prayerCountdown" class="shrink-0 w-full sm:w-[180px] sm:min-w-[180px] text-center text-xs leading-relaxed text-white bg-white/15 border border-white/20 rounded-xl px-3 py-2.5" aria-live="off">
                 <div id="prayerLabel" class="font-bold">নামাজের সময়</div>
                 <div id="prayerTimer" class="mt-1 font-semibold">লোড হচ্ছে...</div>
                 <div class="text-[9px] text-teal-100 mt-0.5">নাটোর, বাংলাদেশ</div>
@@ -178,15 +177,15 @@
 
         <div class="grid grid-cols-3 gap-2.5 text-center">
             <div class="bg-white/15 border border-white/20 rounded-2xl p-3">
-                <p class="text-[11px] text-teal-100">আজকের ওষুধ</p>
+                <p class="text-xs font-semibold text-teal-50">আজকের ওষুধ</p>
                 <p id="medTotalCount" class="text-2xl font-bold mt-0.5">০</p>
             </div>
             <div class="bg-white/15 border border-white/20 rounded-2xl p-3">
-                <p class="text-[11px] text-teal-100">খাওয়া হয়েছে</p>
+                <p class="text-xs font-semibold text-teal-50">খাওয়া হয়েছে</p>
                 <p id="medDoneCount" class="text-2xl font-bold mt-0.5">০</p>
             </div>
             <div class="bg-white/15 border border-white/20 rounded-2xl p-3">
-                <p class="text-[11px] text-teal-100">ব্যায়াম বাকি</p>
+                <p class="text-xs font-semibold text-teal-50">ব্যায়াম বাকি</p>
                 <p id="exPendingCount" class="text-2xl font-bold mt-0.5">০</p>
             </div>
         </div>
