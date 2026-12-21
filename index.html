@@ -64,7 +64,7 @@
         }
         p, label { line-height: 1.55; }
         /* Keep sync and backup logic, but hide these controls from the interface */
-        #hiddenSyncPanel, #hiddenBackupPanel { display: none !important; }
+        #hiddenSyncPanel { display: none !important; }
     </style>
 
 <style>
@@ -291,7 +291,7 @@ ion>
             </div>
 
             <div id="hiddenBackupPanel" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
-                <p class="text-xs font-bold text-slate-800">📤 নির্ধারিত ফোনে সেটিংস পাঠানোর ব্যাকআপ</p>
+                <p class="text-xs font-bold text-slate-800">📤 পুরনো ফোন থেকে রুটিন স্থানান্তরের ব্যাকআপ</p>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="exportBackup()" class="py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">ব্যাকআপ কপি করুন</button>
                     <button onclick="openImportBox()" class="py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-bold">ব্যাকআপ পেস্ট করুন</button>
