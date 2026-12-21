@@ -79,6 +79,8 @@
     .bottom-app-nav button:active { background:#f1f5f9; }
     .bottom-app-nav .nav-symbol { font-family:Arial,sans-serif; font-size:22px; line-height:1.1; }
     .bottom-menu { position:fixed; z-index:1000; left:50%; bottom:calc(76px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(calc(100% - 32px),440px); background:white; border:1px solid #e2e8f0; border-radius:20px; padding:12px; box-shadow:0 12px 35px rgba(15,23,42,.18); }
+    #bottomQuickMenu.hidden { display:none !important; }
+    #bottomQuickMenu:not(.hidden) { display:block !important; }
     .bottom-menu button { padding:12px 8px; border-radius:12px; background:#f8fafc; color:#0f172a; font-size:13px; font-weight:700; }
     main.home-view { padding-bottom:1rem !important; }
     main.home-view #caregiverPanel, main.home-view #pwaUpdateBanner, main.home-view #toast, main.home-view #medsSection, main.home-view #mealsSection, main.home-view #exercisesSection, main.home-view #historySection { display:none !important; }
@@ -325,7 +327,7 @@ ion>
     </sect
 
 
-    <div id="bottomQuickMenu" class="bottom-menu hidden" role="menu" aria-label="সেটিংস">
+    <div id="bottomQuickMenu" class="bottom-menu hidden" role="menu" aria-label="সেটিংস" aria-hidden="true">
         <div class="space-y-2">
             <button onclick="setTab('history'); closeBottomMenu()" class="w-full flex items-center justify-between text-left border border-slate-200 bg-white rounded-xl px-4 py-3">
                 <span>📜 হিস্ট্রি</span><span class="text-slate-400">›</span>
