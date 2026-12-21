@@ -84,6 +84,16 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::web.isInitialized) {
+            web.evaluateJavascript(
+                "try { if (typeof syncAndroidAlarms === 'function') syncAndroidAlarms(); } catch(e) {}",
+                null
+            )
+        }
+    }
+
     override fun onBackPressed() {
         if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
     }
