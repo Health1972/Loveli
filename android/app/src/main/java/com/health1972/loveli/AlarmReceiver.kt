@@ -47,7 +47,8 @@ class AlarmReceiver : BroadcastReceiver() {
         AlarmScheduler.markAlarmFiredAndScheduleNext(context, itemId)
 
         val pending = goAsync()
-        val tts = TextToSpeech(context.applicationContext) { status ->
+        lateinit var tts: TextToSpeech
+        tts = TextToSpeech(context.applicationContext) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 try {
                     val language = ttsLanguage(tts)
@@ -57,7 +58,10 @@ class AlarmReceiver : BroadcastReceiver() {
                     }
                 } catch (_: Exception) { }
             }
-            pending.finish()
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                try { tts.shutdown() } catch (_: Exception) { }
+                pending.finish()
+            }, 8000L)
         }
     }
 
