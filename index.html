@@ -72,6 +72,16 @@
 #lovelySplash img{position:absolute;z-index:1;top:0;left:0;display:block;width:100%;height:42vh;height:42dvh;max-width:none;object-fit:cover;object-position:center top;transform:none;clip-path:none}
 #lovelySplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 </style>
+
+<style>
+    .bottom-app-nav { position: fixed; z-index: 50; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100%, 480px); padding: 8px 18px calc(8px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.97); border-top: 1px solid #dbe4ee; box-shadow: 0 -8px 24px rgba(15,23,42,.09); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; backdrop-filter: blur(12px); }
+    .bottom-app-nav button { min-height: 48px; border-radius: 14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:#475569; font-weight:700; font-size:11px; }
+    .bottom-app-nav button:active { background:#f1f5f9; }
+    .bottom-app-nav .nav-symbol { font-family:Arial,sans-serif; font-size:22px; line-height:1.1; }
+    .bottom-menu { position:fixed; z-index:49; left:50%; bottom:calc(76px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(calc(100% - 32px),440px); background:white; border:1px solid #e2e8f0; border-radius:20px; padding:12px; box-shadow:0 12px 35px rgba(15,23,42,.18); }
+    .bottom-menu button { padding:12px 8px; border-radius:12px; background:#f8fafc; color:#0f172a; font-size:13px; font-weight:700; }
+</style>
+
 </head>
 <body>
 <div id="lovelySplash" aria-label="লাভলী বেগম হেলথ"><img src="./splash-photo.jpg" alt="লাভলী বেগম ও শিশু"></div>
@@ -110,7 +120,7 @@
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 px-4 pt-4 pb-10 space-y-4">
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
         <!-- Mode Switcher: Caregiver (Edit) vs Mother (Big Buttons) -->
         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-200/80 rounded-2xl">
             <button onclick="setMode('mother')" id="modeBtn-mother" class="py-2.5 rounded-xl bg-white text-teal-800 font-bold text-sm shadow-sm transition">
@@ -307,6 +317,21 @@
             <div id="historyList" class="space-y-3"></div>
         </div>
     </main>
+
+
+    <div id="bottomQuickMenu" class="bottom-menu hidden" role="menu" aria-label="অ্যাপ মেনু">
+        <div class="grid grid-cols-2 gap-2">
+            <button onclick="setTab('meds'); closeBottomMenu()">💊 ওষুধ</button>
+            <button onclick="setTab('meals'); closeBottomMenu()">🍽️ খাবার</button>
+            <button onclick="setTab('exercises'); closeBottomMenu()">🏃 ব্যায়াম</button>
+            <button onclick="setTab('history'); closeBottomMenu()">📜 হিস্ট্রি</button>
+        </div>
+    </div>
+    <nav class="bottom-app-nav" aria-label="প্রধান নেভিগেশন">
+        <button onclick="goHome()" aria-label="হোম"><span class="nav-symbol">⌂</span><span>হোম</span></button>
+        <button onclick="toggleBottomMenu()" aria-label="মেনু"><span class="nav-symbol">•••</span><span>মেনু</span></button>
+        <button onclick="navigateBack()" aria-label="পেছনে"><span class="nav-symbol">‹</span><span>ব্যাক</span></button>
+    </nav>
 
     <!-- Edit Medicine Modal -->
     <div id="editMedModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-40">
@@ -525,7 +550,42 @@
         }
     }
 
+    const tabNavigationStack = [];
+    function toggleBottomMenu() {
+        document.getElementById('bottomQuickMenu')?.classList.toggle('hidden');
+    }
+    function closeBottomMenu() {
+        document.getElementById('bottomQuickMenu')?.classList.add('hidden');
+    }
+    function goHome() {
+        closeBottomMenu();
+        activeDayPart = 'সকাল';
+        setTab('meds');
+        tabNavigationStack.length = 0;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function navigateBack() {
+        closeBottomMenu();
+        if (tabNavigationStack.length) {
+            const previous = tabNavigationStack.pop();
+            currentTab = previous;
+            ['meds', 'meals', 'exercises', 'history'].forEach(k => {
+                document.getElementById(`${k}Section`).classList.toggle('hidden', k !== previous);
+                document.getElementById(`tab-${k}`).className = k === previous
+                    ? 'py-2.5 rounded-xl bg-teal-700 text-white font-bold shadow-sm'
+                    : 'py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold';
+            });
+            updateCaregiverFormVisibility();
+            renderCurrentTab();
+        } else if (currentTab !== 'meds') {
+            goHome();
+        } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
     function setTab(t) {
+        if (t !== currentTab) tabNavigationStack.push(currentTab);
         currentTab = t;
         ['meds', 'meals', 'exercises', 'history'].forEach(k => {
             document.getElementById(`${k}Section`).classList.toggle('hidden', k !== t);
