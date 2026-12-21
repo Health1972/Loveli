@@ -931,6 +931,16 @@ ion>
         return true;
     }
 
+    // Route Android/Chrome system Back gestures through the app's own navigation.
+    if (!window.__loveliPopstateBackHandler) {
+        window.__loveliPopstateBackHandler = true;
+        history.pushState({ loveliBackGuard: true }, '', location.href);
+        window.addEventListener('popstate', () => {
+            navigateBack();
+            history.pushState({ loveliBackGuard: true }, '', location.href);
+        });
+    }
+
     function setTab(t) {
         if (t === 'history') {
             openHistoryPage();
