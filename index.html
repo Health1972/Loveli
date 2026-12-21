@@ -375,6 +375,7 @@
     let historyLogs = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
     let mode = 'mother';
     let currentTab = 'meds';
+    let activeDayPart = 'সকাল';
     let activeAlarmItem = null;
     let alarmTimer = null;
     let audioCtx = null;
@@ -532,6 +533,30 @@
                 : 'py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold';
         });
         updateCaregiverFormVisibility();
+        renderCurrentTab();
+    }
+
+    function getDayPartFromSlot(slot, time) {
+        const value = String(slot || '').toLowerCase();
+        if (/সকাল|morning/.test(value)) return 'সকাল';
+        if (/দুপুর|বিকাল|বিকেল|afternoon|noon/.test(value)) return 'দুপুর';
+        if (/রাত|রাত্রি|dinner|night|evening/.test(value)) return 'রাত';
+        const hour = Number(String(time || '00:00').split(':')[0]);
+        return hour < 11 ? 'সকাল' : (hour < 17 ? 'দুপুর' : 'রাত');
+    }
+    function renderDayPartNav() {
+        const parts = [
+            { name: 'সকাল', icon: '🌅', active: 'bg-teal-700 text-white shadow-sm', idle: 'bg-white border border-slate-200 text-slate-700' },
+            { name: 'দুপুর', icon: '☀️', active: 'bg-teal-700 text-white shadow-sm', idle: 'bg-white border border-slate-200 text-slate-700' },
+            { name: 'রাত', icon: '🌙', active: 'bg-teal-700 text-white shadow-sm', idle: 'bg-white border border-slate-200 text-slate-700' }
+        ];
+        return `<div class="grid grid-cols-3 gap-2 mb-3">${parts.map(p => `
+            <button onclick="setDayPart('${p.name}')" class="py-3 rounded-xl text-sm font-extrabold transition ${activeDayPart === p.name ? p.active : p.idle}">${p.icon} ${p.name}</button>
+        `).join('')}</div>`;
+    }
+    function setDayPart(part) {
+        if (!['সকাল', 'দুপুর', 'রাত'].includes(part)) return;
+        activeDayPart = part;
         renderCurrentTab();
     }
 
@@ -713,7 +738,7 @@
         const meds = items.filter(i => i.kind === 'med').sort((a, b) => a.time.localeCompare(b.time));
         const box = document.getElementById('medsSection');
         if (!meds.length) {
-            box.innerHTML = `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো ওষুধ সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে ওষুধ যোগ করুন।</div>`;
+            box.innerHTML = renderDayPartNav() + `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো ওষুধ সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে ওষুধ যোগ করুন।</div>`;
             return;
         }
         const dayParts = [
@@ -721,9 +746,9 @@
             { name: 'দুপুর', title: 'দুপুরের ওষুধ', icon: '☀️', style: 'bg-sky-50 border-sky-200 text-sky-900' },
             { name: 'রাত', title: 'রাতের ওষুধ', icon: '🌙', style: 'bg-indigo-50 border-indigo-200 text-indigo-900' }
         ];
-        box.innerHTML = dayParts.map(part => {
+        box.innerHTML = renderDayPartNav() + dayParts.filter(part => part.name === activeDayPart).map(part => {
             const partMeds = meds.filter(m => getMedDayPart(m) === part.name);
-            if (!partMeds.length) return '';
+            if (!partMeds.length) return `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">${activeDayPart}র কোনো ওষুধ যোগ করা হয়নি।</div>`;
             return `
                 <section class="space-y-3">
                     <div class="flex items-center gap-2 px-3 py-2.5 rounded-2xl border ${part.style}">
@@ -783,13 +808,13 @@
 
     function renderMeals() {
         const tKey = todayKey();
-        const meals = items.filter(i => i.kind === 'meal').sort((a, b) => a.time.localeCompare(b.time));
+        const meals = items.filter(i => i.kind === 'meal' && getDayPartFromSlot(i.slot, i.time) === activeDayPart).sort((a, b) => a.time.localeCompare(b.time));
         const box = document.getElementById('mealsSection');
         if (!meals.length) {
-            box.innerHTML = `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো খাবারের সময় সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে খাবার যোগ করুন।</div>`;
+            box.innerHTML = renderDayPartNav() + `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">${activeDayPart}র কোনো খাবারের সময় যোগ করা হয়নি।</div>`;
             return;
         }
-        box.innerHTML = meals.map(m => {
+        box.innerHTML = renderDayPartNav() + meals.map(m => {
             const done = m.lastDoneDate === tKey;
             return `
                 <div class="card-box rounded-3xl p-4 border-l-4 ${done ? 'border-l-emerald-500 bg-emerald-50/40' : 'border-l-amber-500'}">
@@ -818,13 +843,13 @@
 
     function renderExercises() {
         const tKey = todayKey();
-        const exs = items.filter(i => i.kind === 'exercise').sort((a, b) => a.time.localeCompare(b.time));
+        const exs = items.filter(i => i.kind === 'exercise' && getDayPartFromSlot(i.slot, i.time) === activeDayPart).sort((a, b) => a.time.localeCompare(b.time));
         const box = document.getElementById('exercisesSection');
         if (!exs.length) {
-            box.innerHTML = `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো ব্যায়াম সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে ব্যায়াম যোগ করুন।</div>`;
+            box.innerHTML = renderDayPartNav() + `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">${activeDayPart}র কোনো ব্যায়াম যোগ করা হয়নি।</div>`;
             return;
         }
-        box.innerHTML = exs.map(e => {
+        box.innerHTML = renderDayPartNav() + exs.map(e => {
             const done = e.lastDoneDate === tKey;
             return `
                 <div class="card-box rounded-3xl p-4 border-l-4 ${done ? 'border-l-emerald-500 bg-emerald-50/40' : 'border-l-emerald-600'}">
