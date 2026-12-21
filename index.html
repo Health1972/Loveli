@@ -764,6 +764,8 @@ ion>
     }
 
     function renderCurrentTab() {
+        // Preserve the live prescription image/OCR editor from any timer or sync-triggered redraw.
+        if (currentTab === 'meds' && window.loveliPrescriptionBusy) return;
         if (currentTab === 'meds') renderMeds();
         else if (currentTab === 'meals') renderMeals();
         else if (currentTab === 'exercises') renderExercises();
