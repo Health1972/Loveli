@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "families": {
+      "loveli-maa-health": {
+        ".read": "auth != null && (auth.uid === '0GtNM91M17VoT5n4We6HicViL753' || auth.uid === 'KSMlSOla3dfLJu5CcMaxihbfQ1s2')",
+        ".write": "auth != null && auth.uid === '0GtNM91M17VoT5n4We6HicViL753'"
+      }
+    }
+  }
+}
