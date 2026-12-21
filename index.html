@@ -329,7 +329,7 @@ ion>
             <button type="button" role="menuitem" onclick="setTab('history'); closeBottomMenu()" class="menu-setting-row">
                 <span class="menu-setting-label">ইতিহাস</span>
             </button>
-            <button type="button" role="menuitem" onclick="closeBottomMenu(); testVoice()" class="menu-setting-row">
+            <button type="button" role="menuitem" onclick="testVoice()" class="menu-setting-row">
                 <span class="menu-setting-label">🔊 ভয়েস টেস্ট</span>
             </button>
             <button type="button" role="menuitem" onclick="requestNotif()" id="notifBtn" class="menu-setting-row">
@@ -337,7 +337,7 @@ ion>
             </button>
             <div class="menu-setting-row menu-font-row" role="menuitem">
                 <span class="menu-setting-label">ফন্ট নির্বাচন</span>
-                <select id="fontSelect" aria-label="ফন্ট নির্বাচন" onchange="applyFont(this.value); closeBottomMenu()">
+                <select id="fontSelect" aria-label="ফন্ট নির্বাচন" onchange="applyFont(this.value)">
                     <option value="'Tiro Bangla', serif">ক্লাসিক</option>
                     <option value="'Atma', 'Hind Siliguri', cursive">আনন্দময় হাতে লেখা</option>
                     <option value="'Galada', 'Hind Siliguri', cursive">হাতে লেখার স্টাইল</option>
