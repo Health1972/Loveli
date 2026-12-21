@@ -80,6 +80,7 @@
     .bottom-app-nav .nav-symbol { font-family:Arial,sans-serif; font-size:22px; line-height:1.1; }
     .bottom-menu { position:fixed; z-index:49; left:50%; bottom:calc(76px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(calc(100% - 32px),440px); background:white; border:1px solid #e2e8f0; border-radius:20px; padding:12px; box-shadow:0 12px 35px rgba(15,23,42,.18); }
     .bottom-menu button { padding:12px 8px; border-radius:12px; background:#f8fafc; color:#0f172a; font-size:13px; font-weight:700; }
+    main.home-view #caregiverPanel, main.home-view #pwaUpdateBanner, main.home-view #toast, main.home-view #medsSection, main.home-view #mealsSection, main.home-view #exercisesSection, main.home-view #historySection { display:none !important; }
 </style>
 
 </head>
@@ -328,8 +329,8 @@
         </div>
     </div>
     <nav class="bottom-app-nav" aria-label="প্রধান নেভিগেশন">
-        <button onclick="goHome()" aria-label="হোম"><span class="nav-symbol">⌂</span><span>হোম</span></button>
         <button onclick="toggleBottomMenu()" aria-label="মেনু"><span class="nav-symbol">•••</span><span>মেনু</span></button>
+        <button onclick="goHome()" aria-label="হোম"><span class="nav-symbol">⌂</span><span>হোম</span></button>
         <button onclick="navigateBack()" aria-label="পেছনে"><span class="nav-symbol">‹</span><span>ব্যাক</span></button>
     </nav>
 
@@ -560,12 +561,17 @@
     function goHome() {
         closeBottomMenu();
         activeDayPart = 'সকাল';
-        setTab('meds');
         tabNavigationStack.length = 0;
+        document.querySelector('main')?.classList.add('home-view');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function navigateBack() {
         closeBottomMenu();
+        const main = document.querySelector('main');
+        if (main?.classList.contains('home-view')) {
+            setTab(currentTab || 'meds');
+            return;
+        }
         if (tabNavigationStack.length) {
             const previous = tabNavigationStack.pop();
             currentTab = previous;
@@ -585,7 +591,10 @@
     }
 
     function setTab(t) {
-        if (t !== currentTab) tabNavigationStack.push(currentTab);
+        const main = document.querySelector('main');
+        const wasHome = main?.classList.contains('home-view');
+        if (t !== currentTab && !wasHome) tabNavigationStack.push(currentTab);
+        main?.classList.remove('home-view');
         currentTab = t;
         ['meds', 'meals', 'exercises', 'history'].forEach(k => {
             document.getElementById(`${k}Section`).classList.toggle('hidden', k !== t);
@@ -1093,6 +1102,7 @@
     updateCaregiverFormVisibility();
     renderCounts();
     renderCurrentTab();
+    goHome();
 
     const SYNC_CFG_KEY = 'maa_care_sync_cfg_v1';
     const SYNC_DIRTY_KEY = 'maa_care_sync_dirty_v1';
