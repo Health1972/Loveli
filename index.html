@@ -259,8 +259,12 @@ ion>
                         <label class="block text-[11px] text-slate-600 font-bold mb-1">কোর্স কতদিন? (ঐচ্ছিক)</label>
                         <input type="number" id="medCourseDaysInput" min="1" max="365" placeholder="যেমন: ১৪" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-teal-600">
                     </div>
-                    <div class="flex items-end">
-                        <p class="text-[11px] text-slate-500 pb-2">খালি রাখলে চলমান ওষুধ হিসেবে থাকবে</p>
+                    <div>
+                        <label class="block text-[11px] text-slate-600 font-bold mb-1">ওষুধ খাওয়ার বিরতি</label>
+                        <select id="medWeeklyInput" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold focus:outline-none focus:border-teal-600">
+                            <option value="daily">প্রতিদিন</option>
+                            <option value="weekly">সপ্তাহে ১ দিন</option>
+                        </select>
                     </div>
                 </div>
                 <button onclick="addMedicine()" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition">
@@ -995,6 +999,7 @@ ion>
         const now = new Date();
         const tKey = todayKey();
         const upcoming = items.filter(it => {
+            if (!isWeeklyOccurrenceToday(it, now)) return false;
             if (it.lastDoneDate === tKey) return false;
             const course = getCourseStatus(it);
             if (course && course.expired) return false;
@@ -1057,6 +1062,7 @@ ion>
         const color = document.getElementById('medColorInput').value.trim();
         const courseDaysRaw = document.getElementById('medCourseDaysInput')?.value.trim();
         const courseDays = courseDaysRaw ? Math.max(1, parseInt(courseDaysRaw, 10) || 0) : null;
+        const weekly = document.getElementById('medWeeklyInput')?.value === 'weekly';
         if (!name || !time) return showToast('⚠️ ওষুধের নাম ও সময় দিন।', 'error');
 
         items.push({
@@ -1067,6 +1073,8 @@ ion>
             dose,
             color,
             courseDays,
+            weeklyIntervalDays: weekly ? 7 : null,
+            weeklyStartDate: weekly ? todayKey() : null,
             courseStartDate: courseDays ? todayKey() : null,
             courseCompletedDismissed: false,
             lastDoneDate: null,
@@ -1075,6 +1083,7 @@ ion>
         document.getElementById('medNameInput').value = '';
         document.getElementById('medColorInput').value = '';
         if (document.getElementById('medCourseDaysInput')) document.getElementById('medCourseDaysInput').value = '';
+        if (document.getElementById('medWeeklyInput')) document.getElementById('medWeeklyInput').value = 'daily';
         saveAll();
         showToast(courseDays ? `✅ "${name}" (${enToBn(courseDays)} দিনের কোর্স) সেভ হয়েছে।` : `✅ "${name}" সেভ হয়েছে।`);
     }
@@ -1139,7 +1148,20 @@ ion>
         showToast('✅ ওষুধের তথ্য আপডেট হয়েছে।');
     }
 
+    function isWeeklyOccurrenceToday(it, date = new Date()) {
+        const interval = Number(it.weeklyIntervalDays || 0);
+        if (interval <= 0) return true;
+        const start = parseKeyToDate(it.weeklyStartDate || todayKey());
+        const current = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        if (!start) return false;
+        const startDay = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+        const currentDay = Date.UTC(current.getFullYear(), current.getMonth(), current.getDate());
+        const days = Math.floor((currentDay - startDay) / 86400000);
+        return days >= 0 && days % interval === 0;
+    }
+
     function isActionAvailable(it) {
+        if (!isWeeklyOccurrenceToday(it)) return false;
         const [hh, mm] = String(it.time || '').split(':').map(Number);
         if (!Number.isFinite(hh) || !Number.isFinite(mm)) return false;
         const now = new Date();
