@@ -78,12 +78,12 @@
     .bottom-app-nav button { min-height: 48px; border-radius: 14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:#475569; font-weight:700; font-size:11px; }
     .bottom-app-nav button:active { background:#f1f5f9; }
     .bottom-app-nav .nav-symbol { font-family:Arial,sans-serif; font-size:22px; line-height:1.1; }
-    .bottom-menu { position:fixed; z-index:1000; left:50%; bottom:calc(76px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(calc(100% - 32px),440px); background:white; border:1px solid #e2e8f0; border-radius:20px; padding:12px; box-shadow:0 12px 35px rgba(15,23,42,.18); }
+    .bottom-menu { position:fixed; inset:0; z-index:99999; width:100%; height:100%; min-height:100dvh; transform:none; left:0; top:0; bottom:auto; box-sizing:border-box; overflow-y:auto; background:#fff; border:0; border-radius:0; padding:24px 22px env(safe-area-inset-bottom); box-shadow:none; }
     #bottomQuickMenu.hidden { display:none !important; }
     #bottomQuickMenu:not(.hidden) { display:block !important; }
-    .bottom-menu .menu-settings-list { display:flex; flex-direction:column; gap:0; }
-    .bottom-menu .menu-setting-row { position:relative; display:flex; align-items:center; width:100%; min-height:48px; padding:12px 10px; background:transparent; color:#0f172a; text-align:left; font-size:15px; font-weight:500; border:0; border-radius:0; }
-    .bottom-menu .menu-setting-row + .menu-setting-row { border-top:1px solid #e2e8f0; }
+    .bottom-menu .menu-settings-list { display:flex; flex-direction:column; gap:0; width:100%; }
+    .bottom-menu .menu-setting-row { position:relative; display:flex; align-items:center; width:100%; min-height:56px; padding:16px 4px; background:#fff; color:#111827; text-align:left; font-size:16px; font-weight:500; border:0; border-radius:0; box-shadow:none; }
+    .bottom-menu .menu-setting-row + .menu-setting-row { border-top:1px solid #e5e7eb; }
     .bottom-menu .menu-setting-label { display:block; }
     .bottom-menu .menu-font-row select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:0; }
     main.home-view { padding-bottom:1rem !important; }
