@@ -125,15 +125,16 @@
         grid-template-rows:repeat(6,minmax(0,1fr)) !important; gap:3px !important;
     }
     #calendarGrid > div { min-height:0 !important; overflow:hidden !important; padding:2px !important; }
-    #calendarGrid > div > div { line-height:1.1 !important; }
-    #calendarTodayDetails { font-size:clamp(10px,2.8vw,13px) !important; line-height:1.2 !important; }
+    #calendarGrid > div > div { line-height:1.1 !important; font-size:clamp(16px,4.2vw,21px) !important; }
+    #calendarGrid > div > div:nth-child(2), #calendarGrid > div > div:nth-child(3) { font-size:clamp(13px,3.4vw,16px) !important; }
+    #calendarTodayDetails { font-size:clamp(14px,3.6vw,17px) !important; line-height:1.35 !important; }
     #calendarPage .card-box > .mt-3 { flex:0 0 auto; margin-top:4px !important; padding:6px 8px !important; }
     @media (max-height:620px) {
         #calendarPage { padding-top:5px !important; padding-bottom:5px !important; }
         #calendarPage > div { gap:4px !important; }
         #calendarPage .card-box { padding:5px !important; gap:2px !important; }
         #calendarPage .card-box > .mt-3 { padding:4px 6px !important; }
-        #calendarTodayDetails { font-size:10px !important; }
+        #calendarTodayDetails { font-size:13px !important; }
     }
 </style>
 
@@ -1476,23 +1477,7 @@ ion>
             lastCheckedMinute = stamp;
             renderCurrentTab();
             let changed = false;
-            if (!window.AndroidAlarmBridge && !activeAlarmItem) {
-                for (const it of items) {
-                    const cs = getCourseStatus(it);
-                    if (cs && cs.expired) continue;
-                    if (it.lastDoneDate === tKey || it.lastAlarmDate === tKey) continue;                    const [hh, mm] = String(it.time || '').split(':').map(Number);
-                    if (!Number.isFinite(hh) || !Number.isFinite(mm)) continue;
-                    const due = new Date(now);
-                    due.setHours(hh, mm, 0, 0);
-                    const minutesUntil = (due.getTime() - now.getTime()) / 60000;
-                    if (minutesUntil <= 30 && minutesUntil >= 0) {
-                        it.lastAlarmDate = tKey;
-                        changed = true;
-                        triggerAlarmOverlay(it);
-                        break;
-                    }
-                }
-            }
+            // Alarms are handled only by the native Android app on mother's phone.
             if (changed) {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
                 renderCounts();
