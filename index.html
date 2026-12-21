@@ -1078,55 +1078,6 @@
         if (!panel || !box || panel.classList.contains('hidden')) return;
         const now = new Date();
         const tKey = todayKey();
-
-        // Mother's home view: keep every scheduled routine visible in a spreadsheet-style table.
-        if (loveliRole === 'mother') {
-            const scheduled = items.filter(it => {
-                if (!isWeeklyOccurrenceToday(it, now)) return false;
-                const course = getCourseStatus(it);
-                return !(course && course.expired);
-            }).sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
-
-            if (!scheduled.length) {
-                box.innerHTML = '<div class="card-box rounded-2xl p-4 text-center text-sm text-slate-500">আজকের কোনো নির্ধারিত কাজ নেই।</div>';
-                return;
-            }
-            const rows = scheduled.map((it, i) => {
-                const [hh, mm] = String(it.time || '').split(':').map(Number);
-                const due = new Date(now);
-                due.setHours(hh, mm, 0, 0);
-                const remaining = due.getTime() - now.getTime();
-                const done = it.lastDoneDate === tKey;
-                const active = !done && Number.isFinite(remaining) && remaining >= 0 && remaining <= 30 * 60000;
-                const kind = it.kind === 'med' ? 'ওষুধ' : (it.kind === 'meal' ? 'খাবার' : 'ব্যায়াম');
-                const detail = it.kind === 'med' ? (it.dose || '') : (it.kind === 'meal' ? (it.note || '') : (it.duration || ''));
-                const status = done ? 'সম্পন্ন' : (active ? 'সময় হয়েছে' : (remaining < 0 ? 'সময় পার হয়েছে' : 'অপেক্ষমাণ'));
-                return `<tr class="${i % 2 ? 'bg-slate-50' : 'bg-white'}">
-                    <td class="border border-slate-200 px-3 py-3 whitespace-nowrap">${i + 1}</td>
-                    <td class="border border-slate-200 px-3 py-3 whitespace-nowrap">${kind}</td>
-                    <td class="border border-slate-200 px-3 py-3 font-bold">${esc(it.name || '')}</td>
-                    <td class="border border-slate-200 px-3 py-3 whitespace-nowrap">${format12hBn(it.time)}</td>
-                    <td class="border border-slate-200 px-3 py-3">${esc(detail || '—')}</td>
-                    <td class="border border-slate-200 px-3 py-3 whitespace-nowrap font-semibold">${status}</td>
-                    <td class="border border-slate-200 px-3 py-3 whitespace-nowrap">${done ? '✓' : (active ? `<button onclick="markDone(${it.id})" class="px-3 py-2 rounded-lg bg-teal-700 text-white text-xs font-bold">সম্পন্ন</button>` : '—')}</td>
-                </tr>`;
-            }).join('');
-            box.innerHTML = `<div class="overflow-x-auto rounded-xl border border-slate-300 bg-white shadow-sm">
-                <table class="w-full border-collapse text-left text-xs" style="min-width:760px">
-                    <thead class="bg-slate-100 text-slate-800"><tr>
-                        <th class="border border-slate-300 px-3 py-3">ক্রম</th>
-                        <th class="border border-slate-300 px-3 py-3">ধরন</th>
-                        <th class="border border-slate-300 px-3 py-3">কাজের নাম</th>
-                        <th class="border border-slate-300 px-3 py-3">সময়</th>
-                        <th class="border border-slate-300 px-3 py-3">বিস্তারিত</th>
-                        <th class="border border-slate-300 px-3 py-3">অবস্থা</th>
-                        <th class="border border-slate-300 px-3 py-3">করণীয়</th>
-                    </tr></thead><tbody>${rows}</tbody>
-                </table>
-            </div><p class="px-1 pt-2 text-[11px] text-slate-500">সব নির্ধারিত কাজ টেবিলে দেখানো হচ্ছে। সম্পন্ন করার বাটন নির্ধারিত সময়ের ৩০ মিনিট আগে চালু হবে।</p>`;
-            return;
-        }
-
         const upcoming = items.filter(it => {
             if (!isWeeklyOccurrenceToday(it, now)) return false;
             if (it.lastDoneDate === tKey) return false;
