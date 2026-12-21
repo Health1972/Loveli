@@ -120,14 +120,6 @@
                 <h1 class="text-xl font-bold leading-tight">লাভলী বেগম হেলথ</h1>
                 <p id="liveClock" class="text-xs text-teal-100 mt-0.5">লোড হচ্ছে...</p>
             </div>
-            <div class="flex items-center gap-1.5">
-                <button onclick="testVoice()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold transition">
-                    🔊 ভয়েস টেস্ট
-                </button>
-                <button onclick="requestNotif()" id="notifBtn" class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold transition">
-                    🔔 অনুমতি
-                </button>
-            </div>
         </div>
 
         <div class="grid grid-cols-3 gap-2.5 text-center">
@@ -336,6 +328,12 @@ ion>
         <div class="menu-settings-list">
             <button type="button" role="menuitem" onclick="setTab('history'); closeBottomMenu()" class="menu-setting-row">
                 <span class="menu-setting-label">ইতিহাস</span>
+            </button>
+            <button type="button" role="menuitem" onclick="closeBottomMenu(); testVoice()" class="menu-setting-row">
+                <span class="menu-setting-label">🔊 ভয়েস টেস্ট</span>
+            </button>
+            <button type="button" role="menuitem" onclick="requestNotif()" id="notifBtn" class="menu-setting-row">
+                <span class="menu-setting-label">🔔 অনুমতি</span>
             </button>
             <div class="menu-setting-row menu-font-row" role="menuitem">
                 <span class="menu-setting-label">ফন্ট নির্বাচন</span>
