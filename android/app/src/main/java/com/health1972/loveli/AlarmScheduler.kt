@@ -116,7 +116,15 @@ object AlarmScheduler {
                 set(Calendar.MILLISECOND, 0)
             }
             val weeklyInterval = item.optInt("weeklyIntervalDays", 0)
-            if (weeklyInterval > 0) {
+            val weeklyDay = item.optInt("weeklyDayOfWeek", -1)
+            if (weeklyInterval > 0 && weeklyDay in 0..6) {
+                val todayJsDay = now.get(Calendar.DAY_OF_WEEK) - 1
+                val daysUntilOccurrence = (weeklyDay - todayJsDay + 7) % 7
+                due.add(Calendar.DAY_OF_YEAR, daysUntilOccurrence)
+                if (daysUntilOccurrence == 0 && due.timeInMillis <= now.timeInMillis) {
+                    due.add(Calendar.DAY_OF_YEAR, 7)
+                }
+            } else if (weeklyInterval > 0) {
                 val startParts = item.optString("weeklyStartDate", "").split("-")
                 if (startParts.size != 3) continue
                 val startYear = startParts[0].toIntOrNull() ?: continue
