@@ -489,8 +489,11 @@ ion>
         const now = new Date();
         const englishDate = new Intl.DateTimeFormat('bn-BD-u-ca-gregory', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
         const banglaDate = getBanglaCalendarDate(now);
-        const hijriParts = new Intl.DateTimeFormat('bn-BD', { calendar: 'islamic', numberingSystem: 'beng', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(now);
-        const arabicDate = hijriParts.filter(part => ['day', 'month', 'year'].includes(part.type)).map(part => part.value).join(' ');
+        const hijriParts = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(now);
+        const hijriValue = type => Number(hijriParts.find(part => part.type === type)?.value || 0);
+        const hijriMonthsBn = ['মহররম', 'সফর', 'রবিউল আউয়াল', 'রবিউস সানি', 'জমাদিউল আউয়াল', 'জমাদিউস সানি', 'রজব', 'শাবান', 'রমজান', 'শাওয়াল', 'জিলকদ', 'জিলহজ'];
+        const bnDigits = new Intl.NumberFormat('bn-BD', { useGrouping: false });
+        const arabicDate = bnDigits.format(hijriValue('day')) + ' ' + hijriMonthsBn[hijriValue('month') - 1] + ' ' + bnDigits.format(hijriValue('year'));
         const weekday = new Intl.DateTimeFormat('bn-BD', { weekday: 'long' }).format(now);
         const time = new Intl.DateTimeFormat('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(now);
         const text = [englishDate, banglaDate, arabicDate, weekday, time].join('|');
