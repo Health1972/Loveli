@@ -1633,6 +1633,8 @@ digo-200 text-indigo-900' }
         if (!file) return;
         if (!file.type.startsWith('image/')) { showToast('একটি ছবির ফাইল নির্বাচন করুন।','error'); return; }
         loveliSelectedPrescriptionFile = file;
+        // Keep cloud polling from replacing the prescription card while an image/draft is active.
+        window.loveliPrescriptionBusy = true;
         if (loveliPrescriptionObjectUrl) URL.revokeObjectURL(loveliPrescriptionObjectUrl);
         loveliPrescriptionObjectUrl = URL.createObjectURL(file);
         if (preview) {
@@ -1700,7 +1702,7 @@ digo-200 text-indigo-900' }
             status.textContent = loveliPrescriptionStatus;
             showToast('প্রেসক্রিপশন পড়তে সমস্যা হয়েছে।','error');
         } finally {
-            window.loveliPrescriptionBusy = false;
+            // Keep the screen stable until the caregiver saves the reviewed draft.
             btn.disabled = false;
             btn.textContent = 'ছবি থেকে লেখা পড়ুন';
         }
@@ -1791,7 +1793,13 @@ digo-200 text-indigo-900' }
         document.getElementById('prescriptionCameraInput').value = '';
         document.getElementById('prescriptionGalleryInput').value = '';
         document.getElementById('prescriptionImagePreview')?.classList.add('hidden');
-        document.getElementById('prescriptionOcrStatus').textContent = 'যাচাই করা ওষুধগুলো বর্তমান তালিকায় সেভ হয়েছে।';
+        loveliSelectedPrescriptionFile = null;
+        if (loveliPrescriptionObjectUrl) URL.revokeObjectURL(loveliPrescriptionObjectUrl);
+        loveliPrescriptionObjectUrl = '';
+        loveliPrescriptionText = '';
+        loveliPrescriptionStatus = 'যাচাই করা ওষুধগুলো বর্তমান তালিকায় সেভ হয়েছে।';
+        window.loveliPrescriptionBusy = false;
+        document.getElementById('prescriptionOcrStatus').textContent = loveliPrescriptionStatus;
         showToast(rows.length + 'টি ওষুধ বর্তমান তালিকায় যোগ হয়েছে।');
     }
 
