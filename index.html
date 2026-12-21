@@ -68,10 +68,8 @@
     </style>
 
 <style>
-#lovelySplash{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:99999;display:block;overflow:hidden;background:#000;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
-#lovelySplash{background:#17212b}
-#lovelySplash:before{content:'';position:absolute;inset:-24px;background:url('./splash-photo.jpg') center/cover no-repeat;filter:blur(22px) brightness(.55);transform:scale(1.08)}
-#lovelySplash img{position:relative;z-index:1;display:block;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center center;transform:none;clip-path:none}
+#lovelySplash{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:99999;display:block;overflow:hidden;background:linear-gradient(180deg,#263b45 0%,#64747a 48%,#d1d5d6 100%);opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
+#lovelySplash img{position:absolute;z-index:1;top:0;left:0;display:block;width:100%;height:42vh;height:42dvh;max-width:none;object-fit:cover;object-position:center top;transform:none;clip-path:none}
 #lovelySplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 </style>
 </head>
