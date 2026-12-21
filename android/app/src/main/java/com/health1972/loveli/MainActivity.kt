@@ -117,8 +117,13 @@ class MainActivity : Activity() {
 
     class AndroidAlarmBridge(private val context: Context) {
         @JavascriptInterface
-        fun syncSchedule(json: String) {
+        fun syncSchedule(json: String, role: String) {
             try {
+                if (role != "mother") {
+                    AlarmScheduler.clearAndCancel(context)
+                    context.stopService(Intent(context, AlarmRingingService::class.java))
+                    return
+                }
                 val array = JSONArray(json)
                 AlarmScheduler.saveAndSchedule(context, array)
             } catch (_: Exception) { }
