@@ -30,6 +30,20 @@ object AlarmScheduler {
     fun saveAndSchedule(context: Context, items: JSONArray) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val old = try { JSONArray(prefs.getString(ITEMS, "[]") ?: "[]") } catch (_: Exception) { JSONArray() }
+        val oldAlarmDates = HashMap<Long, String>()
+        for (i in 0 until old.length()) {
+            val previous = old.optJSONObject(i) ?: continue
+            val id = previous.optLong("id", 0L)
+            val date = previous.optString("lastAlarmDate", "")
+            if (id != 0L && date.isNotBlank()) oldAlarmDates[id] = date
+        }
+        for (i in 0 until items.length()) {
+            val current = items.optJSONObject(i) ?: continue
+            val id = current.optLong("id", 0L)
+            val nativeDate = oldAlarmDates[id] ?: ""
+            val pageDate = current.optString("lastAlarmDate", "")
+            if (nativeDate.isNotBlank() && nativeDate > pageDate) current.put("lastAlarmDate", nativeDate)
+        }
         cancelItems(context, old)
         prefs.edit().putString(ITEMS, items.toString()).apply()
         scheduleAll(context, items)
