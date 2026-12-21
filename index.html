@@ -642,6 +642,8 @@ ion>
         const mealCard = document.getElementById('caregiverMealCard');
         const exCard = document.getElementById('caregiverExerciseCard');
         if (!medCard || !mealCard || !exCard) return;
+        const prescriptionCard = document.getElementById('prescriptionImportCard');
+        if (prescriptionCard) prescriptionCard.classList.toggle('hidden', currentTab !== 'meds');
 
         if (currentTab === 'meds') {
             medCard.classList.remove('hidden');
