@@ -468,9 +468,9 @@ ion>
     let lastClockText = '';
     function updateClock() {
         const now = new Date();
-        const englishDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(now);
+        const englishDate = new Intl.DateTimeFormat('bn-BD-u-ca-gregory', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
         const banglaDate = new Intl.DateTimeFormat('bn-BD-u-ca-beng', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
-        const arabicDate = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+        const arabicDate = new Intl.DateTimeFormat('bn-BD-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
         const weekday = new Intl.DateTimeFormat('bn-BD', { weekday: 'long' }).format(now);
         const time = new Intl.DateTimeFormat('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(now);
         const text = [englishDate, banglaDate, arabicDate, weekday, time].join('|');
