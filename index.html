@@ -325,20 +325,19 @@ ion>
     </sect
 
 
-    <div id="bottomQuickMenu" class="bottom-menu hidden" role="menu" aria-label="অ্যাপ মেনু">
-        <div class="grid grid-cols-2 gap-2">
-            <button onclick="setTab('meds'); closeBottomMenu()">💊 ওষুধ</button>
-            <button onclick="setTab('meals'); closeBottomMenu()">🍽️ খাবার</button>
-            <button onclick="setTab('exercises'); closeBottomMenu()">🏃 ব্যায়াম</button>
-            <button onclick="setTab('history'); closeBottomMenu()">📜 হিস্ট্রি</button>
-        </div>
-        <div class="mt-2 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
-            <label for="fontSelect" class="block text-xs font-bold text-slate-800">🔤 ফন্ট নির্বাচন</label>
-            <select id="fontSelect" onchange="applyFont(this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold">
-                <option value="'Tiro Bangla', serif">ক্লাসিক</option>
-                <option value="'Atma', 'Hind Siliguri', cursive">আনন্দময় হাতে লেখা</option>
-                <option value="'Galada', 'Hind Siliguri', cursive">হাতে লেখার স্টাইল</option>
-            </select>
+    <div id="bottomQuickMenu" class="bottom-menu hidden" role="menu" aria-label="সেটিংস">
+        <div class="space-y-2">
+            <button onclick="setTab('history'); closeBottomMenu()" class="w-full flex items-center justify-between text-left border border-slate-200 bg-white rounded-xl px-4 py-3">
+                <span>📜 হিস্ট্রি</span><span class="text-slate-400">›</span>
+            </button>
+            <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+                <label for="fontSelect" class="block text-sm font-bold text-slate-800">🔤 ফন্ট নির্বাচন</label>
+                <select id="fontSelect" onchange="applyFont(this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-3 text-sm font-bold">
+                    <option value="'Tiro Bangla', serif">ক্লাসিক</option>
+                    <option value="'Atma', 'Hind Siliguri', cursive">আনন্দময় হাতে লেখা</option>
+                    <option value="'Galada', 'Hind Siliguri', cursive">হাতে লেখার স্টাইল</option>
+                </select>
+            </div>
         </div>
     </div>
     <nav class="bottom-app-nav" aria-label="প্রধান নেভিগেশন">
