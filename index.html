@@ -86,6 +86,23 @@
 
 </head>
 <body>
+
+<div id="loveliAuthGate" style="position:fixed;inset:0;z-index:100000;background:linear-gradient(145deg,#0f766e,#134e4a);display:flex;align-items:center;justify-content:center;padding:22px">
+ <div style="width:100%;max-width:390px;background:#fff;border-radius:24px;padding:24px;box-shadow:0 20px 60px #0004;font-family:'Hind Siliguri',sans-serif">
+  <h2 style="font-size:23px;font-weight:800;color:#115e59;margin:0 0 6px">লাভলী বেগম হেলথ</h2>
+  <p style="font-size:14px;color:#475569;margin:0 0 18px">আপনার অ্যাকাউন্ট দিয়ে লগইন করুন</p>
+  <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">ইমেইল</label>
+  <input id="loveliLoginEmail" type="email" autocomplete="username" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="ইমেইল">
+  <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">পাসওয়ার্ড</label>
+  <input id="loveliLoginPassword" type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="পাসওয়ার্ড">
+  <button id="loveliLoginBtn" style="width:100%;padding:13px;margin-top:16px;border-radius:12px;background:#0f766e;color:white;font-weight:800">লগইন</button>
+  <p id="loveliAuthError" style="font-size:12px;color:#be123c;margin:12px 0 0"></p>
+ </div>
+</div>
+<div id="loveliAccountBar" style="display:none;position:fixed;right:10px;top:10px;z-index:90">
+ <button id="loveliLogoutBtn" style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700">লগআউট</button>
+</div>
+
 <div id="lovelySplash" aria-label="লাভলী বেগম হেলথ"><img src="./splash-photo.jpg" alt="লাভলী বেগম ও শিশু"></div>
 <div class="app-shell">
     <!-- Header -->
@@ -397,13 +414,17 @@ ion>
         <div class="w-full space-y-3 mb-4">
             <button onclick="confirmAlarmDone()" class="w-full py-5 rounded-3xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xl shadow-xl transition">
                 ✅ হ্যাঁ, খেয়েছি / করেছি
-            </button>
-            <button onclick="snoozeAlarm()" class="w-full py-3.5 rounded-2xl bg-white/15 text-white font-bold text-base">
+            </button>            <button onclick="snoozeAlarm()" class="w-full py-3.5 rounded-2xl bg-white/15 text-white font-bold text-base">
                 💤 ১০ মিনিট পর আবার ডাকুন
             </button>
         </div>
     </div>
 </div>
+
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
 <script>
     const STORAGE_KEY = 'maa_care_items_v1';
@@ -797,8 +818,7 @@ ion>
 
         items.push({ id: Date.now(), kind: 'exercise', name, slot, time, duration, lastDoneDate: null, lastAlarmDate: null });
         document.getElementById('exNameInput').value = '';
-        document.getElementById('exDurationInput').value = '';
-        saveAll();
+        document.getElementById('exDurationInput').value = '';        saveAll();
         showToast(`✅ "${name}" (${slot}) ব্যায়াম সেভ হয়েছে।`);
     }
 
@@ -1197,8 +1217,7 @@ ion>
                 for (const it of items) {
                     const cs = getCourseStatus(it);
                     if (cs && cs.expired) continue;
-                    if (it.lastDoneDate === tKey || it.lastAlarmDate === tKey) continue;
-                    const [hh, mm] = String(it.time || '').split(':').map(Number);
+                    if (it.lastDoneDate === tKey || it.lastAlarmDate === tKey) continue;                    const [hh, mm] = String(it.time || '').split(':').map(Number);
                     if (!Number.isFinite(hh) || !Number.isFinite(mm)) continue;
                     const due = new Date(now);
                     due.setHours(hh, mm, 0, 0);
@@ -1378,6 +1397,184 @@ ion>
     loadSyncInputs();
     if (navigator.onLine && getCloudEndpoint()) pullFromCloud(true);
 
+
+
+    // Firebase authenticated family sync: caregiver UID can write; mother's UID is read-only.
+    const LOVELI_FIREBASE_CONFIG = {"apiKey":"AIzaSyAT7EpQaQsSzTaqVX6b2IKiWBeoJTaxqjc","authDomain":"loveli-maa-health.firebaseapp.com","databaseURL":"https://loveli-maa-health-default-rtdb.asia-southeast1.firebasedatabase.app","projectId":"loveli-maa-health","storageBucket":"loveli-maa-health.firebasestorage.app","messagingSenderId":"810197903338","appId":"1:810197903338:web:cc9fd29adccdf0ca977493","measurementId":"G-Z7HJGL00PT"};
+    const LOVELI_ADMIN_UID = '0GtNM91M17VoT5n4We6HicViL753';
+    const LOVELI_MOTHER_UID = 'KSMlSOla3dfLJu5CcMaxihbfQ1s2';
+    const LOVELI_FAMILY_PATH = 'families/loveli-maa-health';
+    let loveliRole = null;
+    let loveliDbRef = null;
+    let loveliCloudReady = false;
+    let loveliAuthBusy = false;
+
+    function loveliAuthMessage(msg) {
+      const el = document.getElementById('loveliAuthError');
+      if (el) el.textContent = msg || '';
+    }
+    function loveliSetRole(uid) {
+      loveliRole = uid === LOVELI_ADMIN_UID ? 'admin' : (uid === LOVELI_MOTHER_UID ? 'mother' : 'unauthorized');
+      window.loveliRole = loveliRole;
+      const gate = document.getElementById('loveliAuthGate');
+      const bar = document.getElementById('loveliAccountBar');
+      if (loveliRole === 'unauthorized') {
+        if (gate) gate.style.display = 'flex';
+        if (bar) bar.style.display = 'none';
+        loveliAuthMessage('এই অ্যাকাউন্টের Loveli ব্যবহারের অনুমতি নেই।');
+        return false;
+      }
+      if (gate) gate.style.display = 'none';
+      if (bar) bar.style.display = 'block';
+      const caregiverBtn = document.getElementById('modeBtn-caregiver');
+      if (caregiverBtn) caregiverBtn.style.display = loveliRole === 'admin' ? '' : 'none';
+      if (loveliRole === 'mother') {
+        mode = 'mother';
+        document.getElementById('caregiverPanel')?.classList.add('hidden');
+        document.getElementById('modeBtn-mother')?.classList.add('hidden');
+      } else {
+        document.getElementById('modeBtn-mother')?.classList.remove('hidden');
+      }
+      return true;
+    }
+    async function loveliPullCloud(silent=true) {
+      if (!loveliCloudReady || !navigator.onLine || !loveliDbRef) return;
+      try {
+        const snap = await loveliDbRef.once('value');
+        const data = snap.val();
+        if (!data) {
+          if (loveliRole === 'admin' && (items.length || historyLogs.length)) await loveliPushCloud();
+          return;
+        }
+        if (Array.isArray(data.items)) {
+          if (loveliRole === 'mother') {
+            const localById = new Map(items.map(x => [String(x.id), x]));
+            items = data.items.map(x => {
+              const local = localById.get(String(x.id));
+              return local ? {...x, lastDoneDate: local.lastDoneDate || x.lastDoneDate, lastAlarmDate: local.lastAlarmDate || x.lastAlarmDate} : x;
+            });
+          } else items = data.items;
+        }
+        if (Array.isArray(data.historyLogs) && loveliRole === 'admin') historyLogs = data.historyLogs;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
+        renderCounts(); renderCurrentTab(); syncAndroidAlarms();
+        updateSyncBadge('☁️ নিরাপদে সিঙ্ক হয়েছে', 'bg-emerald-100 text-emerald-900');
+        if (!silent) showToast('☁️ নতুন রুটিন সিঙ্ক হয়েছে।');
+      } catch (e) {
+        updateSyncBadge('সিঙ্ক হয়নি', 'bg-amber-100 text-amber-900');
+        if (!silent) showToast('সিঙ্ক ব্যর্থ। ইন্টারনেট ও Firebase Rules পরীক্ষা করুন।','error');
+      }
+    }
+    async function loveliPushCloud() {
+      if (loveliRole !== 'admin' || !loveliCloudReady || !navigator.onLine || !loveliDbRef) return;
+      try {
+        await loveliDbRef.set({items, historyLogs, updatedAt: Date.now()});
+        isDirty = false;
+        localStorage.setItem(SYNC_DIRTY_KEY,'0');
+        updateSyncBadge('☁️ সিঙ্ক হয়েছে','bg-emerald-100 text-emerald-900');
+      } catch (e) {
+        isDirty = true;
+        localStorage.setItem(SYNC_DIRTY_KEY,'1');
+        updateSyncBadge('সিঙ্ক অপেক্ষায়','bg-amber-100 text-amber-900');
+      }
+    }
+    // Replace legacy unauthenticated REST sync with authenticated Firebase SDK calls.
+    pushToCloud = async function(silent=false) {
+      if (loveliRole === 'admin') {
+        await loveliPushCloud();
+        if (!silent) showToast('☁️ ক্লাউডে আপডেট সিঙ্ক হয়েছে।');
+      }
+    };
+    pullFromCloud = async function(silent=false) {
+      if (loveliRole === 'admin' || loveliRole === 'mother') await loveliPullCloud(silent);
+    };
+    saveSyncConfigAndSync = function() {
+      showToast('Firebase লগইন চালু আছে; সিঙ্ক স্বয়ংক্রিয়।');
+      loveliPullCloud(false);
+    };
+    const loveliOriginalSaveAll = saveAll;
+    saveAll = function() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
+      syncAndroidAlarms(); renderCounts(); renderCurrentTab();
+      if (loveliRole === 'admin') loveliPushCloud();
+      // Mother's completion taps remain local; mother never writes to cloud.
+    };
+    const loveliOriginalSetMode = setMode;
+    setMode = function(nextMode) {
+      if (nextMode === 'caregiver' && loveliRole !== 'admin') {
+        showToast('শুধু আপনার অ্যাকাউন্ট থেকে সম্পাদনা করা যাবে।','error');
+        return;
+      }
+      loveliOriginalSetMode(nextMode);
+    };
+    function loveliGuardAdmin(fnName) {
+      const original = window[fnName];
+      if (typeof original !== 'function') return;
+      window[fnName] = function(...args) {
+        if (loveliRole !== 'admin') {
+          showToast('সম্পাদনার অনুমতি শুধু অ্যাডমিনের আছে।','error');
+          return;
+        }
+        return original.apply(this,args);
+      };
+    }
+    ['addMedicine','addMeal','addExercise','openEditModal','saveEditMed','deleteItem','loadSampleMotherRoutine','clearHistory','applyImportBackup'].forEach(loveliGuardAdmin);
+
+    async function loveliLogin() {
+      if (loveliAuthBusy) return;
+      loveliAuthBusy = true;
+      const btn = document.getElementById('loveliLoginBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'লগইন হচ্ছে...'; }
+      try {
+        await firebase.auth().signInWithEmailAndPassword(
+          document.getElementById('loveliLoginEmail').value.trim(),
+          document.getElementById('loveliLoginPassword').value
+        );
+        loveliAuthMessage('');
+      } catch (e) {
+        loveliAuthMessage('লগইন হয়নি। ইমেইল/পাসওয়ার্ড পরীক্ষা করুন। (' + (e.code || 'error') + ')');
+      } finally {
+        loveliAuthBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'লগইন'; }
+      }
+    }
+    document.getElementById('loveliLoginBtn')?.addEventListener('click', loveliLogin);
+    document.getElementById('loveliLoginPassword')?.addEventListener('keydown',e=>{if(e.key==='Enter')loveliLogin();});
+    document.getElementById('loveliLogoutBtn')?.addEventListener('click',()=>firebase.auth().signOut());
+
+    try {
+      firebase.initializeApp(LOVELI_FIREBASE_CONFIG);
+      const auth = firebase.auth();
+      loveliDbRef = firebase.database().ref(LOVELI_FAMILY_PATH);
+      auth.onAuthStateChanged(async user => {
+        if (!user) {
+          loveliRole = null; window.loveliRole = null;
+          document.getElementById('loveliAuthGate').style.display = 'flex';
+          document.getElementById('loveliAccountBar').style.display = 'none';
+          return;
+        }
+        if (!loveliSetRole(user.uid)) {
+          await auth.signOut();
+          return;
+        }
+        loveliCloudReady = true;
+        syncCfg = {code:'loveli-maa-health',url:LOVELI_FIREBASE_CONFIG.databaseURL,updatedAt:Number(syncCfg.updatedAt||0)};
+        localStorage.setItem(SYNC_CFG_KEY,JSON.stringify(syncCfg));
+        if (loveliRole === 'admin') {
+          await loveliPullCloud(true);
+          if (!navigator.onLine) updateSyncBadge('অফলাইন: লোকাল তথ্য','bg-amber-100 text-amber-900');
+        } else {
+          await loveliPullCloud(true);
+          updateSyncBadge('শুধু দেখা যাবে','bg-sky-100 text-sky-900');
+        }
+      });
+    } catch (e) {
+      loveliAuthMessage('Firebase চালু হয়নি। নেট সংযোগ পরীক্ষা করুন।');
+    }
+    window.addEventListener('online',()=>loveliPullCloud(true));
+    setInterval(()=>loveliPullCloud(true),20000);
 
     // Show the supplied family photo briefly before the app interface.
     window.addEventListener('load', () => {
