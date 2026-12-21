@@ -95,7 +95,15 @@ class MainActivity : Activity() {
     }
 
     override fun onBackPressed() {
-        if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
+        if (!::web.isInitialized) {
+            super.onBackPressed()
+            return
+        }
+        web.evaluateJavascript(
+            "(function(){if(typeof navigateBack==='function'){navigateBack();return true;}return false;})()"
+        ) { handled ->
+            if (handled == "false" || handled == "null") runOnUiThread { super.onBackPressed() }
+        }
     }
 
     class AndroidAlarmBridge(private val context: Context) {
