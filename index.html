@@ -959,12 +959,15 @@ ion>
         const box = document.getElementById('medsSection');
         if (!meds.length) {
             box.innerHTML = renderDayPartNav() + renderPrescriptionImportCard() + `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো ওষুধ সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে ওষুধ যোগ করুন।</div>`;
+            loveliRestorePrescriptionUi();
             return;
         }
         const dayParts = [
             { name: 'সকাল', title: 'সকালের ওষুধ', icon: '🌅', style: 'bg-amber-50 border-amber-200 text-amber-900' },
             { name: 'দুপুর', title: 'দুপুরের ওষুধ', icon: '☀️', style: 'bg-sky-50 border-sky-200 text-sky-900' },
             { name: 'রাত', title: 'রাতের ওষুধ', icon: '🌙', style: 'bg-indigo-50 border-indigo-200 text-indigo-900' }
+        ];
+digo-200 text-indigo-900' }
         ];
         box.innerHTML = renderDayPartNav() + renderPrescriptionImportCard() + dayParts.filter(part => part.name === activeDayPart).map(part => {
             const partMeds = meds.filter(m => getMedDayPart(m) === part.name);
@@ -1607,6 +1610,23 @@ ion>
     // Keep the chosen image outside the DOM: cloud polling redraws the medicine tab.
     let loveliSelectedPrescriptionFile = null;
     let loveliPrescriptionObjectUrl = '';
+    let loveliPrescriptionText = '';
+    let loveliPrescriptionStatus = ''; 
+    function loveliRestorePrescriptionUi() {
+        const preview = document.getElementById('prescriptionImagePreview');
+        const textBox = document.getElementById('prescriptionOcrText');
+        const statusBox = document.getElementById('prescriptionOcrStatus');
+        if (preview && loveliPrescriptionObjectUrl) {
+            preview.src = loveliPrescriptionObjectUrl;
+            preview.classList.remove('hidden');
+        }
+        if (textBox) textBox.value = loveliPrescriptionText;
+        if (statusBox) statusBox.textContent = loveliPrescriptionStatus;
+        if (loveliPrescriptionDrafts.length) loveliRenderPrescriptionDrafts();
+    }
+    document.addEventListener('input', function(event) {
+        if (event.target && event.target.id === 'prescriptionOcrText') loveliPrescriptionText = event.target.value;
+    });
     function loveliHandlePrescriptionFile(file) {
         const preview = document.getElementById('prescriptionImagePreview');
         if (!file) return;
@@ -1618,7 +1638,9 @@ ion>
             preview.src = loveliPrescriptionObjectUrl;
             preview.classList.remove('hidden');
         }
-        document.getElementById('prescriptionOcrStatus').textContent = 'ছবি নির্বাচন হয়েছে। এবার “ছবি থেকে লেখা পড়ুন” চাপুন।';
+        loveliPrescriptionText = '';
+        loveliPrescriptionStatus = 'ছবি নির্বাচন হয়েছে। এবার “ছবি থেকে লেখা পড়ুন” চাপুন।';
+        document.getElementById('prescriptionOcrStatus').textContent = loveliPrescriptionStatus;
         document.getElementById('prescriptionOcrText').value = '';
         document.getElementById('prescriptionDraftList').innerHTML = '';
         loveliPrescriptionDrafts = [];
@@ -1667,11 +1689,14 @@ ion>
             }
             const result = await loveliPrescriptionWorker.recognize(file);
             const text = (result.data && result.data.text || '').trim();
+            loveliPrescriptionText = text;
             document.getElementById('prescriptionOcrText').value = text;
-            status.textContent = text ? 'লেখা পাওয়া গেছে। ভুল থাকলে ঠিক করে প্রতি ওষুধ এক লাইনে রাখুন, তারপর খসড়া তৈরি করুন।' : 'লেখা পড়া যায়নি। পরিষ্কার/সোজা আলোতে তোলা ছবি দিন অথবা হাতে লিখে দিন।';
+            loveliPrescriptionStatus = text ? 'লেখা পাওয়া গেছে। ভুল থাকলে ঠিক করে প্রতি ওষুধ এক লাইনে রাখুন, তারপর খসড়া তৈরি করুন।' : 'লেখা পড়া যায়নি। পরিষ্কার/সোজা আলোতে তোলা ছবি দিন অথবা হাতে লিখে দিন।';
+            status.textContent = loveliPrescriptionStatus;
         } catch (e) {
             console.error('Prescription OCR:', e);
-            status.textContent = 'ছবি পড়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
+            loveliPrescriptionStatus = 'ছবি পড়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
+            status.textContent = loveliPrescriptionStatus;
             showToast('প্রেসক্রিপশন পড়তে সমস্যা হয়েছে।','error');
         } finally {
             window.loveliPrescriptionBusy = false;
@@ -1704,7 +1729,8 @@ ion>
             return {name: name || line, time, dose};
         });
         loveliRenderPrescriptionDrafts();
-        document.getElementById('prescriptionOcrStatus').textContent = loveliPrescriptionDrafts.length + 'টি সম্ভাব্য লাইন খসড়া হয়েছে। প্রতিটি নাম ও সময় যাচাই করুন।';
+        loveliPrescriptionStatus = loveliPrescriptionDrafts.length + 'টি সম্ভাব্য লাইন খসড়া হয়েছে। প্রতিটি নাম ও সময় যাচাই করুন।';
+        document.getElementById('prescriptionOcrStatus').textContent = loveliPrescriptionStatus;
     }
 
     function loveliRenderPrescriptionDrafts() {
