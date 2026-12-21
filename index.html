@@ -95,7 +95,7 @@
   <input id="loveliLoginEmail" type="text" autocomplete="username" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="Milon অথবা Ma1972">
   <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">পাসওয়ার্ড</label>
   <input id="loveliLoginPassword" type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="পাসওয়ার্ড">
-  <button id="loveliLoginBtn" type="button" onclick="window.loveliLogin && window.loveliLogin()" style="width:100%;padding:13px;margin-top:16px;border-radius:12px;background:#0f766e;color:white;font-weight:800">লগইন</button>
+  <button id="loveliLoginBtn" type="button" onclick="var e=document.getElementById('loveliAuthError'); if(typeof window.loveliLogin==='function'){e.textContent='লগইন চেষ্টা শুরু হচ্ছে…'; window.loveliLogin();}else{e.textContent='অ্যাপের লগইন স্ক্রিপ্ট চালু হয়নি। পেজটি রিফ্রেশ করুন।';}" style="width:100%;padding:13px;margin-top:16px;border-radius:12px;background:#0f766e;color:white;font-weight:800">লগইন</button>
   <p id="loveliAuthError" style="font-size:12px;color:#be123c;margin:12px 0 0"></p>
  </div>
 </div>
