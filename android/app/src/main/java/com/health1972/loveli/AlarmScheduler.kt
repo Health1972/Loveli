@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import org.json.JSONArray
-import org.json.JSONObject
 import java.util.Calendar
 
 object AlarmScheduler {
@@ -30,19 +29,19 @@ object AlarmScheduler {
     fun saveAndSchedule(context: Context, items: JSONArray) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val old = try { JSONArray(prefs.getString(ITEMS, "[]") ?: "[]") } catch (_: Exception) { JSONArray() }
-        val oldAlarmDates = HashMap<Long, String>()
+        val oldById = HashMap<Long, org.json.JSONObject>()
         for (i in 0 until old.length()) {
-            val previous = old.optJSONObject(i) ?: continue
-            val id = previous.optLong("id", 0L)
-            val date = previous.optString("lastAlarmDate", "")
-            if (id != 0L && date.isNotBlank()) oldAlarmDates[id] = date
+            val item = old.optJSONObject(i) ?: continue
+            val id = item.optLong("id", 0L)
+            if (id != 0L) oldById[id] = item
         }
         for (i in 0 until items.length()) {
             val current = items.optJSONObject(i) ?: continue
-            val id = current.optLong("id", 0L)
-            val nativeDate = oldAlarmDates[id] ?: ""
-            val pageDate = current.optString("lastAlarmDate", "")
-            if (nativeDate.isNotBlank() && nativeDate > pageDate) current.put("lastAlarmDate", nativeDate)
+            val previous = oldById[current.optLong("id", 0L)] ?: continue
+            val nativeDone = previous.optString("lastDoneDate", "")
+            if (nativeDone.isNotBlank() && nativeDone > current.optString("lastDoneDate", "")) {
+                current.put("lastDoneDate", nativeDone)
+            }
         }
         cancelItems(context, old)
         prefs.edit().putString(ITEMS, items.toString()).apply()
@@ -52,12 +51,23 @@ object AlarmScheduler {
     fun markAlarmFiredAndScheduleNext(context: Context, itemId: Long) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val items = try { JSONArray(prefs.getString(ITEMS, "[]") ?: "[]") } catch (_: Exception) { JSONArray() }
-        for (i in 0 until items.length()) {
-            val item = items.optJSONObject(i) ?: continue
-            if (item.optLong("id") == itemId) item.put("lastAlarmDate", dateKey(Calendar.getInstance()))
-        }
         prefs.edit().putString(ITEMS, items.toString()).apply()
         scheduleAll(context, items)
+    }
+
+    fun isItemDoneToday(context: Context, itemId: Long): Boolean {
+        val items = try {
+            JSONArray(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(ITEMS, "[]") ?: "[]")
+        } catch (_: Exception) { JSONArray() }
+        val today = dateKey(Calendar.getInstance())
+        for (i in 0 until items.length()) {
+            val item = items.optJSONObject(i) ?: continue
+            if (item.optLong("id") == itemId) {
+                return item.optString("lastDoneDate", "") == today ||
+                    item.optBoolean("courseCompletedDismissed", false)
+            }
+        }
+        return true
     }
 
     private fun cancelItems(context: Context, items: JSONArray) {
@@ -66,10 +76,12 @@ object AlarmScheduler {
             val item = items.optJSONObject(i) ?: continue
             val id = item.optLong("id", 0L)
             if (id == 0L) continue
-            val pi = PendingIntent.getBroadcast(context, requestCode(id),
-                Intent(context, AlarmReceiver::class.java),
-                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
-            if (pi != null) manager.cancel(pi)
+            for (stage in 0..2) {
+                val pi = PendingIntent.getBroadcast(context, requestCode(id, stage),
+                    Intent(context, AlarmReceiver::class.java),
+                    PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+                if (pi != null) manager.cancel(pi)
+            }
         }
     }
 
@@ -80,68 +92,71 @@ object AlarmScheduler {
 
     private fun scheduleAll(context: Context, items: JSONArray) {
         val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val now = Calendar.getInstance()
+        val today = dateKey(now)
         for (i in 0 until items.length()) {
             val item = items.optJSONObject(i) ?: continue
             val id = item.optLong("id", 0L)
             if (id == 0L) continue
-            val intent = Intent(context, AlarmReceiver::class.java).apply {
-                putExtra("itemId", id)
-                putExtra("kind", item.optString("kind", "med"))
-                putExtra("name", item.optString("name", ""))
-                putExtra("time", item.optString("time", ""))
-                putExtra("detail", when (item.optString("kind")) {
-                    "med" -> item.optString("dose", "")
-                    "meal" -> item.optString("note", "")
-                    else -> item.optString("duration", "")
-                })
-            }
-            val pi = PendingIntent.getBroadcast(context, requestCode(id), intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val time = item.optString("time", "")
             val parts = time.split(":")
-            if (parts.size != 2) { manager.cancel(pi); continue }
+            if (parts.size != 2) continue
             val hour = parts[0].toIntOrNull() ?: continue
             val minute = parts[1].toIntOrNull() ?: continue
-            val now = Calendar.getInstance()
+            if (item.optString("lastDoneDate", "") == today ||
+                item.optBoolean("courseCompletedDismissed", false)) {
+                cancelOne(context, manager, id)
+                continue
+            }
+
             val due = Calendar.getInstance().apply {
                 set(Calendar.HOUR_OF_DAY, hour)
                 set(Calendar.MINUTE, minute)
                 set(Calendar.SECOND, 0)
                 set(Calendar.MILLISECOND, 0)
             }
-            val alarm = (due.clone() as Calendar).apply { add(Calendar.MINUTE, -30) }
-            if (alarm.timeInMillis <= now.timeInMillis) {
-                if (due.timeInMillis > now.timeInMillis) {
-                    alarm.timeInMillis = now.timeInMillis + 1500L
-                } else {
-                    alarm.add(Calendar.DAY_OF_YEAR, 1)
-                }
+            if (due.timeInMillis <= now.timeInMillis) due.add(Calendar.DAY_OF_YEAR, 1)
+
+            val lead30 = (due.clone() as Calendar).apply { add(Calendar.MINUTE, -30) }
+            val lead20 = (due.clone() as Calendar).apply { add(Calendar.MINUTE, -20) }
+            val stage: Int
+            val fireAt: Calendar
+            when {
+                now.timeInMillis < lead30.timeInMillis -> { stage = 0; fireAt = lead30 }
+                now.timeInMillis < lead20.timeInMillis -> { stage = 1; fireAt = lead20 }
+                now.timeInMillis < due.timeInMillis -> { stage = 2; fireAt = due }
+                else -> { stage = 0; fireAt = (due.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 1); add(Calendar.MINUTE, -30) } }
             }
-            val today = dateKey(now)
-            val doneToday = item.optString("lastDoneDate", "") == today
-            val alarmedToday = item.optString("lastAlarmDate", "") == today
-            val courseExpired = item.optBoolean("courseCompletedDismissed", false)
-            if (courseExpired) {
-                manager.cancel(pi)
-                continue
+            val intent = Intent(context, AlarmReceiver::class.java).apply {
+                putExtra("itemId", id)
+                putExtra("kind", item.optString("kind", "med"))
+                putExtra("name", item.optString("name", ""))
+                putExtra("time", time)
+                putExtra("stage", stage)
             }
-            if ((doneToday || alarmedToday) && due.timeInMillis > now.timeInMillis &&
-                alarm.timeInMillis > now.timeInMillis) {
-                alarm.add(Calendar.DAY_OF_YEAR, 1)
-            }
+            val pi = PendingIntent.getBroadcast(context, requestCode(id, stage), intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, alarm.timeInMillis, pi)
-                } else {
-                    manager.setExact(AlarmManager.RTC_WAKEUP, alarm.timeInMillis, pi)
-                }
+                    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fireAt.timeInMillis, pi)
+                } else manager.setExact(AlarmManager.RTC_WAKEUP, fireAt.timeInMillis, pi)
             } catch (_: SecurityException) {
-                manager.set(AlarmManager.RTC_WAKEUP, alarm.timeInMillis, pi)
+                manager.set(AlarmManager.RTC_WAKEUP, fireAt.timeInMillis, pi)
             }
         }
     }
 
-    fun requestCode(id: Long): Int = (id xor (id ushr 32)).toInt() and 0x7fffffff
+    private fun cancelOne(context: Context, manager: AlarmManager, id: Long) {
+        for (stage in 0..2) {
+            val pi = PendingIntent.getBroadcast(context, requestCode(id, stage),
+                Intent(context, AlarmReceiver::class.java),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+            if (pi != null) manager.cancel(pi)
+        }
+    }
+
+    fun requestCode(id: Long, stage: Int = 0): Int =
+        ((id xor (id ushr 32)).toInt() and 0x1fffffff) * 3 + stage
 
     fun dateKey(calendar: Calendar): String = String.format(
         "%04d-%02d-%02d", calendar.get(Calendar.YEAR),
