@@ -47,19 +47,19 @@ class AlarmReceiver : BroadcastReceiver() {
         AlarmScheduler.markAlarmFiredAndScheduleNext(context, itemId)
 
         val pending = goAsync()
-        lateinit var tts: TextToSpeech
+        var tts: TextToSpeech? = null
         tts = TextToSpeech(context.applicationContext) { status ->
-            if (status == TextToSpeech.SUCCESS) {
+            val engine = tts
+            if (status == TextToSpeech.SUCCESS && engine != null) {
                 try {
-                    val language = ttsLanguage(tts)
-                    if (language) {
-                        tts.setSpeechRate(0.88f)
-                        tts.speak(spoken, TextToSpeech.QUEUE_FLUSH, null, "loveli-$itemId")
+                    if (ttsLanguage(engine)) {
+                        engine.setSpeechRate(0.88f)
+                        engine.speak(spoken, TextToSpeech.QUEUE_FLUSH, null, "loveli-$itemId")
                     }
                 } catch (_: Exception) { }
             }
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                try { tts.shutdown() } catch (_: Exception) { }
+                try { tts?.shutdown() } catch (_: Exception) { }
                 pending.finish()
             }, 8000L)
         }
