@@ -219,24 +219,6 @@ ion>
             </div>
 
 
-            <!-- Prescription photo import: caregiver-only, additive feature -->
-            <section id="prescriptionImportCard" class="card-box rounded-2xl p-3 space-y-3 border border-teal-200">
-                <div>
-                    <h3 class="text-sm font-extrabold text-teal-900">📷 প্রেসক্রিপশনের ছবি থেকে ওষুধ যোগ</h3>
-                    <p class="text-xs text-slate-600 mt-1">ছবি থেকে লেখা পড়ে খসড়া তৈরি হবে। যাচাই না করে কিছুই সেভ হবে না।</p>
-                </div>
-                <input id="prescriptionImageInput" type="file" accept="image/*" capture="environment" class="block w-full text-sm text-slate-700">
-                <img id="prescriptionImagePreview" class="hidden w-full max-h-64 object-contain rounded-xl border border-slate-200 bg-slate-50" alt="প্রেসক্রিপশনের নির্বাচিত ছবি">
-                <button type="button" onclick="loveliReadPrescription()" id="prescriptionOcrBtn" class="w-full py-2.5 rounded-xl bg-teal-700 text-white text-sm font-bold">ছবি থেকে লেখা পড়ুন</button>
-                <p id="prescriptionOcrStatus" class="text-xs text-slate-600" aria-live="polite"></p>
-                <label for="prescriptionOcrText" class="block text-xs font-bold text-slate-700">পড়া লেখা (প্রয়োজনে ঠিক করুন; প্রতি ওষুধ এক লাইনে)</label>
-                <textarea id="prescriptionOcrText" rows="5" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm" placeholder="ছবি পড়ার পর লেখা এখানে আসবে।"></textarea>
-                <button type="button" onclick="loveliBuildPrescriptionDrafts()" class="w-full py-2.5 rounded-xl bg-sky-700 text-white text-sm font-bold">ওষুধের খসড়া তৈরি করুন</button>
-                <div id="prescriptionDraftList" class="space-y-2"></div>
-                <p class="text-[11px] text-amber-800 bg-amber-50 rounded-xl p-2">⚠️ হাতের লেখা অস্পষ্ট হলে OCR ভুল করতে পারে। ওষুধের নাম, মাত্রা ও সময় প্রেসক্রিপশনের সঙ্গে মিলিয়ে নিন। সন্দেহ হলে চিকিৎসক বা ফার্মাসিস্টকে জিজ্ঞেস করুন।</p>
-            </section>
-                <button type="button" onclick="loveliSavePrescriptionDrafts()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold">যাচাই করে ওষুধগুলো সেভ করুন</button>
-
             <!-- Add Meal -->
             <div id="caregiverMealCard" class="hidden space-y-2.5 bg-amber-50/60 border border-amber-200/80 rounded-2xl p-3">
                 <p class="text-xs font-bold text-amber-950">🍽️ খাবারের সময় ও মেনু</p>
@@ -966,12 +948,17 @@ ion>
         return hour < 11 ? 'সকাল' : (hour < 17 ? 'দুপুর' : 'রাত');
     }
 
+    function renderPrescriptionImportCard() {
+        if (mode !== 'caregiver' || window.loveliRole !== 'admin') return '';
+        return "<section id=\"prescriptionImportCard\" class=\"card-box rounded-2xl p-3 space-y-3 border border-teal-200\">\n                <div>\n                    <h3 class=\"text-sm font-extrabold text-teal-900\">📷 প্রেসক্রিপশনের ছবি থেকে ওষুধ যোগ</h3>\n                    <p class=\"text-xs text-slate-600 mt-1\">ছবি থেকে লেখা পড়ে খসড়া তৈরি হবে। যাচাই না করে কিছুই সেভ হবে না।</p>\n                </div>\n                <div class=\"grid grid-cols-2 gap-2\">\n                    <button type=\"button\" onclick=\"document.getElementById('prescriptionCameraInput').click()\" class=\"py-2.5 rounded-xl bg-teal-700 text-white text-sm font-bold\">📷 ক্যামেরা</button>\n                    <button type=\"button\" onclick=\"document.getElementById('prescriptionGalleryInput').click()\" class=\"py-2.5 rounded-xl bg-white border border-teal-300 text-teal-900 text-sm font-bold\">🖼️ গ্যালারি</button>\n                </div>\n                <input id=\"prescriptionCameraInput\" type=\"file\" accept=\"image/*\" capture=\"environment\" class=\"hidden\">\n                <input id=\"prescriptionGalleryInput\" type=\"file\" accept=\"image/*\" class=\"hidden\">\n                <img id=\"prescriptionImagePreview\" class=\"hidden w-full max-h-64 object-contain rounded-xl border border-slate-200 bg-slate-50\" alt=\"প্রেসক্রিপশনের নির্বাচিত ছবি\">\n                <button type=\"button\" onclick=\"loveliReadPrescription()\" id=\"prescriptionOcrBtn\" class=\"w-full py-2.5 rounded-xl bg-teal-700 text-white text-sm font-bold\">ছবি থেকে লেখা পড়ুন</button>\n                <p id=\"prescriptionOcrStatus\" class=\"text-xs text-slate-600\" aria-live=\"polite\"></p>\n                <label for=\"prescriptionOcrText\" class=\"block text-xs font-bold text-slate-700\">পড়া লেখা (প্রয়োজনে ঠিক করুন; প্রতি ওষুধ এক লাইনে)</label>\n                <textarea id=\"prescriptionOcrText\" rows=\"5\" class=\"w-full bg-white border border-slate-200 rounded-xl p-3 text-sm\" placeholder=\"ছবি পড়ার পর লেখা এখানে আসবে।\"></textarea>\n                <button type=\"button\" onclick=\"loveliBuildPrescriptionDrafts()\" class=\"w-full py-2.5 rounded-xl bg-sky-700 text-white text-sm font-bold\">ওষুধের খসড়া তৈরি করুন</button>\n                <div id=\"prescriptionDraftList\" class=\"space-y-2\"></div>\n                <p class=\"text-[11px] text-amber-800 bg-amber-50 rounded-xl p-2\">⚠️ হাতের লেখা অস্পষ্ট হলে OCR ভুল করতে পারে। ওষুধের নাম, মাত্রা ও সময় প্রেসক্রিপশনের সঙ্গে মিলিয়ে নিন। সন্দেহ হলে চিকিৎসক বা ফার্মাসিস্টকে জিজ্ঞেস করুন।</p>\n                <button type=\"button\" onclick=\"loveliSavePrescriptionDrafts()\" class=\"w-full py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold\">যাচাই করে ওষুধগুলো সেভ করুন</button>\n            </section>";
+    }
+
     function renderMeds() {
         const tKey = todayKey();
         const meds = items.filter(i => i.kind === 'med').sort((a, b) => a.time.localeCompare(b.time));
         const box = document.getElementById('medsSection');
         if (!meds.length) {
-            box.innerHTML = renderDayPartNav() + `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো ওষুধ সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে ওষুধ যোগ করুন।</div>`;
+            box.innerHTML = renderDayPartNav() + renderPrescriptionImportCard() + `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো ওষুধ সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে ওষুধ যোগ করুন।</div>`;
             return;
         }
         const dayParts = [
@@ -979,7 +966,7 @@ ion>
             { name: 'দুপুর', title: 'দুপুরের ওষুধ', icon: '☀️', style: 'bg-sky-50 border-sky-200 text-sky-900' },
             { name: 'রাত', title: 'রাতের ওষুধ', icon: '🌙', style: 'bg-indigo-50 border-indigo-200 text-indigo-900' }
         ];
-        box.innerHTML = renderDayPartNav() + dayParts.filter(part => part.name === activeDayPart).map(part => {
+        box.innerHTML = renderDayPartNav() + renderPrescriptionImportCard() + dayParts.filter(part => part.name === activeDayPart).map(part => {
             const partMeds = meds.filter(m => getMedDayPart(m) === part.name);
             if (!partMeds.length) return `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">${activeDayPart}র কোনো ওষুধ যোগ করা হয়নি।</div>`;
             return `
@@ -1613,8 +1600,7 @@ ion>
     // Prescription photo OCR. Results remain editable drafts until caregiver confirms.
     let loveliPrescriptionDrafts = [];
     let loveliPrescriptionWorker = null;
-    document.getElementById('prescriptionImageInput')?.addEventListener('change', function() {
-        const file = this.files && this.files[0];
+    function loveliHandlePrescriptionFile(file) {
         const preview = document.getElementById('prescriptionImagePreview');
         if (!file) { preview?.classList.add('hidden'); return; }
         if (!file.type.startsWith('image/')) { showToast('একটি ছবির ফাইল নির্বাচন করুন।','error'); this.value=''; return; }
@@ -1626,6 +1612,11 @@ ion>
         document.getElementById('prescriptionOcrText').value = '';
         document.getElementById('prescriptionDraftList').innerHTML = '';
         loveliPrescriptionDrafts = [];
+    }
+    ['prescriptionCameraInput','prescriptionGalleryInput'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', function() {
+            loveliHandlePrescriptionFile(this.files && this.files[0]);
+        });
     });
 
     async function loveliLoadTesseract() {
@@ -1641,7 +1632,7 @@ ion>
 
     async function loveliReadPrescription() {
         if (window.loveliRole !== 'admin') return showToast('শুধু আপনার অ্যাকাউন্ট থেকে প্রেসক্রিপশন যোগ করা যাবে।','error');
-        const file = document.getElementById('prescriptionImageInput')?.files?.[0];
+        const file = (document.getElementById('prescriptionCameraInput')?.files?.[0] || document.getElementById('prescriptionGalleryInput')?.files?.[0]);
         if (!file) return showToast('আগে প্রেসক্রিপশনের ছবি নির্বাচন করুন।','error');
         const btn = document.getElementById('prescriptionOcrBtn');
         const status = document.getElementById('prescriptionOcrStatus');
@@ -1751,7 +1742,8 @@ ion>
         loveliPrescriptionDrafts = [];
         box.innerHTML = '';
         document.getElementById('prescriptionOcrText').value = '';
-        document.getElementById('prescriptionImageInput').value = '';
+        document.getElementById('prescriptionCameraInput').value = '';
+        document.getElementById('prescriptionGalleryInput').value = '';
         document.getElementById('prescriptionImagePreview')?.classList.add('hidden');
         document.getElementById('prescriptionOcrStatus').textContent = 'যাচাই করা ওষুধগুলো বর্তমান তালিকায় সেভ হয়েছে।';
         showToast(rows.length + 'টি ওষুধ বর্তমান তালিকায় যোগ হয়েছে।');
