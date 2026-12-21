@@ -91,11 +91,11 @@
  <div style="width:100%;max-width:390px;background:#fff;border-radius:24px;padding:24px;box-shadow:0 20px 60px #0004;font-family:'Hind Siliguri',sans-serif">
   <h2 style="font-size:23px;font-weight:800;color:#115e59;margin:0 0 6px">লাভলী বেগম হেলথ</h2>
   <p style="font-size:14px;color:#475569;margin:0 0 18px">আপনার অ্যাকাউন্ট দিয়ে লগইন করুন</p>
-  <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">ইউজার নেম</label>
-  <input id="loveliLoginEmail" type="text" autocomplete="username" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="Milon অথবা Ma1972">
+  <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">ইমেইল</label>
+  <input id="loveliLoginEmail" type="email" autocomplete="username" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="ইমেইল">
   <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">পাসওয়ার্ড</label>
   <input id="loveliLoginPassword" type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="পাসওয়ার্ড">
-  <button id="loveliLoginBtn" type="button" style="touch-action:manipulation;pointer-events:auto;position:relative;z-index:2147483647;width:100%;padding:13px;margin-top:16px;border-radius:12px;background:#0f766e;color:white;font-weight:800" onclick="var e=document.getElementById('loveliAuthError'); if(typeof window.loveliLogin==='function'){e.textContent='লগইন চেষ্টা শুরু হচ্ছে…'; window.loveliLogin();}else{e.textContent='অ্যাপের লগইন স্ক্রিপ্ট চালু হয়নি। পেজটি রিফ্রেশ করুন।';}">লগইন</button>
+  <button id="loveliLoginBtn" type="button" style="width:100%;padding:13px;margin-top:16px;border-radius:12px;background:#0f766e;color:white;font-weight:800">লগইন</button>
   <p id="loveliAuthError" style="font-size:12px;color:#be123c;margin:12px 0 0"></p>
  </div>
 </div>
@@ -1549,14 +1549,8 @@ ion>
       const btn = document.getElementById('loveliLoginBtn');
       if (btn) { btn.disabled = true; btn.textContent = 'লগইন হচ্ছে...'; }
       try {
-        const loginName = document.getElementById('loveliLoginEmail').value.trim();
-        const usernameEmails = {
-          'milon': 'miloncertificate@gmail.com',
-          'ma1972': 'h.m.milonhossain1998@gmail.com'
-        };
-        const loginEmail = usernameEmails[loginName.toLowerCase()] || loginName;
         await firebase.auth().signInWithEmailAndPassword(
-          loginEmail,
+          document.getElementById('loveliLoginEmail').value.trim(),
           document.getElementById('loveliLoginPassword').value
         );
         loveliAuthMessage('');
@@ -1567,8 +1561,7 @@ ion>
         if (btn) { btn.disabled = false; btn.textContent = 'লগইন'; }
       }
     }
-    // Expose login explicitly for the button's inline click fallback.
-    window.loveliLogin = loveliLogin;
+    document.getElementById('loveliLoginBtn')?.addEventListener('click', loveliLogin);
     document.getElementById('loveliLoginPassword')?.addEventListener('keydown',e=>{if(e.key==='Enter')loveliLogin();});
     document.getElementById('loveliLogoutBtn')?.addEventListener('click',()=>firebase.auth().signOut());
 
