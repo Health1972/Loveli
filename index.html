@@ -123,7 +123,7 @@
     <section id="homeUpcomingPanel" class="hidden px-4 pt-4 space-y-3" aria-live="polite">
         <div class="flex items-center justify-between px-1">
             <h2 class="text-base font-extrabold text-teal-900">⏰ আসন্ন কাজের রিমাইন্ডার</h2>
-            <span class="text-xs text-slate-500">সময়ের ১ মিনিট আগে দেখাবে</span>
+            <span class="text-xs text-slate-500">সময়ের ৩০ মিনিট আগে দেখাবে</span>
         </div>
         <div id="homeUpcomingList" class="space-y-2"></div>
     </section>
@@ -654,10 +654,10 @@
             const [hh, mm] = String(it.time || '00:00').split(':').map(Number);
             const due = new Date(now);
             due.setHours(hh || 0, mm || 0, 0, 0);
-            return (due.getTime() - now.getTime()) <= 60000;
+            return (due.getTime() - now.getTime()) <= 30 * 60000;
         }).sort((a, b) => a.time.localeCompare(b.time));
         if (!upcoming.length) {
-            box.innerHTML = '<div class="card-box rounded-2xl p-4 text-center text-sm text-slate-500">এখন ১ মিনিটের মধ্যে কোনো নির্ধারিত কাজ নেই।</div>';
+            box.innerHTML = '<div class="card-box rounded-2xl p-4 text-center text-sm text-slate-500">এখন ৩০ মিনিটের মধ্যে কোনো নির্ধারিত কাজ নেই।</div>';
             return;
         }
         box.innerHTML = upcoming.map(it => {
@@ -1068,7 +1068,7 @@
         const say = () => {
             playChime();
             const msg = it.kind === 'med'
-                ? `১০ মিনিটের মধ্যে আপনার ${it.name} খাওয়ার সময় হবে। ${it.dose || ''}`
+                ? `৩০ মিনিটের মধ্যে আপনার ${it.name} খাওয়ার সময় হবে। ${it.dose || ''}`
                 : (it.kind === 'meal'
                     ? `১০ মিনিটের মধ্যে আপনার ${it.name} খাওয়ার সময় হবে। ${it.note || ''}`
                     : `১০ মিনিটের মধ্যে আপনার ${it.name} ব্যায়ামের সময় হবে।`);
@@ -1128,7 +1128,7 @@
                     const due = new Date(now);
                     due.setHours(hh, mm, 0, 0);
                     const minutesUntil = (due.getTime() - now.getTime()) / 60000;
-                    if (minutesUntil <= 10 && minutesUntil >= 0) {
+                    if (minutesUntil <= 30 && minutesUntil >= 0) {
                         it.lastAlarmDate = tKey;
                         changed = true;
                         triggerAlarmOverlay(it);
