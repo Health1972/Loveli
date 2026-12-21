@@ -1613,10 +1613,10 @@ ion>
         document.getElementById('prescriptionDraftList').innerHTML = '';
         loveliPrescriptionDrafts = [];
     }
-    ['prescriptionCameraInput','prescriptionGalleryInput'].forEach(id => {
-        document.getElementById(id)?.addEventListener('change', function() {
-            loveliHandlePrescriptionFile(this.files && this.files[0]);
-        });
+    document.addEventListener('change', function(event) {
+        if (event.target && (event.target.id === 'prescriptionCameraInput' || event.target.id === 'prescriptionGalleryInput')) {
+            loveliHandlePrescriptionFile(event.target.files && event.target.files[0]);
+        }
     });
 
     async function loveliLoadTesseract() {
