@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'lovely-begum-health-v42';
+const CACHE_VERSION = 'lovely-begum-health-v43';
 const CORE_ASSETS = [
   './',
   './index.html',
