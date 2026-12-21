@@ -68,7 +68,7 @@
     </style>
 
 <style>
-#lovelySplash{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:99999;display:block;overflow:hidden;background:linear-gradient(180deg,#263b45 0%,#64747a 48%,#d1d5d6 100%);opacity:1;visibility:visible;pointer-events:none;transition:opacity .45s ease,visibility .45s ease}
+#lovelySplash{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:99999;display:block;overflow:hidden;background:linear-gradient(180deg,#263b45 0%,#64747a 48%,#d1d5d6 100%);opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
 #lovelySplash img{position:absolute;z-index:1;top:0;left:0;display:block;width:100%;height:42vh;height:42dvh;max-width:none;object-fit:cover;object-position:center top;transform:none;clip-path:none}
 #lovelySplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 </style>
@@ -87,7 +87,7 @@
 </head>
 <body>
 
-<div id="loveliAuthGate" style="position:fixed;inset:0;z-index:2147483647;pointer-events:auto;background:linear-gradient(145deg,#0f766e,#134e4a);display:flex;align-items:center;justify-content:center;padding:22px">
+<div id="loveliAuthGate" style="position:fixed;inset:0;z-index:100000;background:linear-gradient(145deg,#0f766e,#134e4a);display:flex;align-items:center;justify-content:center;padding:22px">
  <div style="width:100%;max-width:390px;background:#fff;border-radius:24px;padding:24px;box-shadow:0 20px 60px #0004;font-family:'Hind Siliguri',sans-serif">
   <h2 style="font-size:23px;font-weight:800;color:#115e59;margin:0 0 6px">লাভলী বেগম হেলথ</h2>
   <p style="font-size:14px;color:#475569;margin:0 0 18px">আপনার অ্যাকাউন্ট দিয়ে লগইন করুন</p>
@@ -95,7 +95,7 @@
   <input id="loveliLoginEmail" type="text" autocomplete="username" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="Milon অথবা Ma1972">
   <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">পাসওয়ার্ড</label>
   <input id="loveliLoginPassword" type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="পাসওয়ার্ড">
-  <button id="loveliLoginBtn" type="button" style="width:100%;padding:13px;margin-top:16px;border-radius:12px;background:#0f766e;color:white;font-weight:800">লগইন</button>
+  <button id="loveliLoginBtn" style="width:100%;padding:13px;margin-top:16px;border-radius:12px;background:#0f766e;color:white;font-weight:800">লগইন</button>
   <p id="loveliAuthError" style="font-size:12px;color:#be123c;margin:12px 0 0"></p>
  </div>
 </div>
@@ -217,7 +217,6 @@ ion>
                     + ওষুধ সেভ করুন
                 </button>
             </div>
-
 
             <!-- Add Meal -->
             <div id="caregiverMealCard" class="hidden space-y-2.5 bg-amber-50/60 border border-amber-200/80 rounded-2xl p-3">
@@ -624,6 +623,7 @@ ion>
         const mealCard = document.getElementById('caregiverMealCard');
         const exCard = document.getElementById('caregiverExerciseCard');
         if (!medCard || !mealCard || !exCard) return;
+
         if (currentTab === 'meds') {
             medCard.classList.remove('hidden');
             mealCard.classList.add('hidden');
@@ -958,7 +958,7 @@ ion>
             { name: 'দুপুর', title: 'দুপুরের ওষুধ', icon: '☀️', style: 'bg-sky-50 border-sky-200 text-sky-900' },
             { name: 'রাত', title: 'রাতের ওষুধ', icon: '🌙', style: 'bg-indigo-50 border-indigo-200 text-indigo-900' }
         ];
-        box.innerHTML = renderDayPartNav() + renderPrescriptionImportCard() + dayParts.filter(part => part.name === activeDayPart).map(part => {
+        box.innerHTML = renderDayPartNav() + dayParts.filter(part => part.name === activeDayPart).map(part => {
             const partMeds = meds.filter(m => getMedDayPart(m) === part.name);
             if (!partMeds.length) return `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">${activeDayPart}র কোনো ওষুধ যোগ করা হয়নি।</div>`;
             return `
@@ -1463,9 +1463,7 @@ ion>
         if (Array.isArray(data.historyLogs) && loveliRole === 'admin') historyLogs = data.historyLogs;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
         localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
-        renderCounts();
-        renderCurrentTab();
-        syncAndroidAlarms();
+        renderCounts(); renderCurrentTab(); syncAndroidAlarms();
         updateSyncBadge('☁️ নিরাপদে সিঙ্ক হয়েছে', 'bg-emerald-100 text-emerald-900');
         if (!silent) showToast('☁️ নতুন রুটিন সিঙ্ক হয়েছে।');
       } catch (e) {
@@ -1589,7 +1587,6 @@ ion>
     }
     window.addEventListener('online',()=>loveliPullCloud(true));
     setInterval(()=>loveliPullCloud(true),20000);
-
 
     // Show the supplied family photo briefly before the app interface.
     window.addEventListener('load', () => {
