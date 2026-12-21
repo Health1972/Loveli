@@ -80,6 +80,7 @@
     .bottom-app-nav .nav-symbol { font-family:Arial,sans-serif; font-size:22px; line-height:1.1; }
     .bottom-menu { position:fixed; z-index:49; left:50%; bottom:calc(76px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(calc(100% - 32px),440px); background:white; border:1px solid #e2e8f0; border-radius:20px; padding:12px; box-shadow:0 12px 35px rgba(15,23,42,.18); }
     .bottom-menu button { padding:12px 8px; border-radius:12px; background:#f8fafc; color:#0f172a; font-size:13px; font-weight:700; }
+    main.home-view { padding-bottom:1rem !important; }
     main.home-view #caregiverPanel, main.home-view #pwaUpdateBanner, main.home-view #toast, main.home-view #medsSection, main.home-view #mealsSection, main.home-view #exercisesSection, main.home-view #historySection { display:none !important; }
 </style>
 
@@ -321,7 +322,7 @@ ion>
         </div>
     </main>
 
-    <section id="homeUpcomingPanel" class="hidden px-4 pt-4 space-y-3" aria-live="polite">
+    <section id="homeUpcomingPanel" class="hidden px-4 pt-0 pb-28 space-y-3" aria-live="polite">
         <div class="flex items-center justify-between px-1">
             <h2 class="text-base font-extrabold text-teal-900">⏰ আসন্ন কাজের রিমাইন্ডার</h2>
             <span class="text-xs text-slate-500">সময়ের ৩০ মিনিট আগে দেখাবে</span>
