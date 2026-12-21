@@ -699,6 +699,15 @@
         showToast(`✅ কোর্স আরও ${enToBn(extraDays)} দিন বাড়ানো হয়েছে।`);
     }
 
+    function getMedDayPart(m) {
+        const dose = String(m.dose || '').toLowerCase();
+        if (/সকাল|সকালের|morning/.test(dose)) return 'সকাল';
+        if (/দুপুর|মধ্যাহ্ন|afternoon|noon/.test(dose)) return 'দুপুর';
+        if (/রাত|রাত্রি|রাতের|সন্ধ্যা|night|evening/.test(dose)) return 'রাত';
+        const hour = Number(String(m.time || '00:00').split(':')[0]);
+        return hour < 11 ? 'সকাল' : (hour < 17 ? 'দুপুর' : 'রাত');
+    }
+
     function renderMeds() {
         const tKey = todayKey();
         const meds = items.filter(i => i.kind === 'med').sort((a, b) => a.time.localeCompare(b.time));
@@ -707,7 +716,22 @@
             box.innerHTML = `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো ওষুধ সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে ওষুধ যোগ করুন।</div>`;
             return;
         }
-        box.innerHTML = meds.map(m => {
+        const dayParts = [
+            { name: 'সকাল', icon: '🌅', style: 'bg-amber-50 border-amber-200 text-amber-900' },
+            { name: 'দুপুর', icon: '☀️', style: 'bg-sky-50 border-sky-200 text-sky-900' },
+            { name: 'রাত', icon: '🌙', style: 'bg-indigo-50 border-indigo-200 text-indigo-900' }
+        ];
+        box.innerHTML = dayParts.map(part => {
+            const partMeds = meds.filter(m => getMedDayPart(m) === part.name);
+            if (!partMeds.length) return '';
+            return `
+                <section class="space-y-3">
+                    <div class="flex items-center gap-2 px-3 py-2.5 rounded-2xl border ${part.style}">
+                        <span class="text-xl">${part.icon}</span>
+                        <h2 class="font-extrabold text-base">${part.name}র ওষুধ</h2>
+                        <span class="ml-auto text-xs font-bold">${enToBn(partMeds.length)}টি</span>
+                    </div>
+                    ` + partMeds.map(m => {
             const done = m.lastDoneDate === tKey;
             const cs = getCourseStatus(m);
             const courseBadge = cs
@@ -750,6 +774,9 @@
                         }
                     </div>
                 </div>
+            `;
+        }).join('') + `
+                </section>
             `;
         }).join('');
     }
