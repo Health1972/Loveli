@@ -299,29 +299,12 @@ ion>
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5">
                 <label class="block text-xs font-bold text-slate-800">🔤 ফন্ট নির্বাচন (Font)</label>
                 <select id="fontSelect" onchange="applyFont(this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold">
-                    <option value="'Galada', 'Hind Siliguri', cursive">Galada (হাতে লেখা স্টাইল - ডিফল্ট)</option>
-                    <option value="'Anek Bangla', 'Hind Siliguri', sans-serif">Anek Bangla (আধুনিক ও স্পষ্ট)</option>
-                    <option value="'Hind Siliguri', sans-serif">Hind Siliguri (সহজ পাঠ্য)</option>
-                    <option value="'Noto Sans Bengali', sans-serif">Noto Sans Bengali (পরিষ্কার)</option>
-                    <option value="'Tiro Bangla', serif">Tiro Bangla (ক্লাসিক)</option>
-                    <option value="'Baloo Da 2', 'Hind Siliguri', sans-serif">Baloo Da 2 (গোলাকার ও বন্ধুসুলভ)</option>
-                    <option value="'Atma', 'Hind Siliguri', cursive">Atma (আনন্দময় হাতে লেখা)</option>
-                    <option value="'Noto Serif Bengali', serif">Noto Serif Bengali (সেরিফ)</option>
-                    <option value="'Mina', 'Hind Siliguri', sans-serif">Mina (পরিষ্কার ও সহজ)</option>
+                    <option value="'Tiro Bangla', serif">ক্লাসিক</option>
+                    <option value="'Atma', 'Hind Siliguri', cursive">আনন্দময় হাতে লেখা</option>
+                    <option value="'Galada', 'Hind Siliguri', cursive">হাতে লেখার স্টাইল</option>
                 </select>
             </div>
 
-            <div id="hiddenBackupPanel" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
-                <p class="text-xs font-bold text-slate-800">📤 পুরনো ফোন থেকে রুটিন স্থানান্তরের ব্যাকআপ</p>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="exportBackup()" class="py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">ব্যাকআপ কপি করুন</button>
-                    <button onclick="openImportBox()" class="py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-bold">ব্যাকআপ পেস্ট করুন</button>
-                </div>
-                <div id="importBox" class="hidden space-y-2 pt-1">
-                    <textarea id="importJsonArea" rows="3" placeholder="এখানে ব্যাকআপ কোড পেস্ট করুন..." class="w-full bg-white border border-slate-300 rounded-xl p-2 text-xs"></textarea>
-                    <button onclick="applyImportBackup()" class="w-full py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">সেটিংস চালু করুন</button>
-                </div>
-            </div>
         </div>
 
         <!-- MEDS TAB -->
@@ -1138,27 +1121,6 @@ ion>
         showToast('✅ উদাহরণ রুটিন যোগ হয়েছে।');
     }
 
-    function exportBackup() {
-        const data = JSON.stringify({ items, historyLogs });
-        navigator.clipboard?.writeText(data).then(() => showToast('📋 ব্যাকআপ কোড কপি হয়েছে! হোয়াটসঅ্যাপে নির্ধারিত ফোনে পাঠান।'));
-    }
-    function openImportBox() {
-        document.getElementById('importBox').classList.toggle('hidden');
-    }
-    function applyImportBackup() {
-        try {
-            const raw = document.getElementById('importJsonArea').value.trim();
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed.items)) items = parsed.items;
-            if (Array.isArray(parsed.historyLogs)) historyLogs = parsed.historyLogs;
-            saveAll();
-            document.getElementById('importBox').classList.add('hidden');
-            showToast('✅ ব্যাকআপ থেকে ওষুধ ও সময় চালু হয়েছে!');
-        } catch {
-            showToast('⚠️ সঠিক ব্যাকআপ কোড দিন।', 'error');
-        }
-    }
-
     function triggerAlarmOverlay(it) {
         activeAlarmItem = it;
         document.getElementById('alarmKindBadge').textContent = it.kind === 'med' ? '💊 ওষুধ খাওয়ার সময়' : (it.kind === 'meal' ? '🍽️ খাবার খাওয়ার সময়' : '🏃 ব্যায়ামের সময়');
@@ -1251,8 +1213,11 @@ ion>
         document.body.style.fontFamily = fontStack;
         localStorage.setItem('maa_care_font_v1', fontStack);
     }
-    const savedFont = localStorage.getItem('maa_care_font_v1') || "'Galada', 'Hind Siliguri', cursive";
+    const allowedFontStacks = ["'Tiro Bangla', serif", "'Atma', 'Hind Siliguri', cursive", "'Galada', 'Hind Siliguri', cursive"];
+    const storedFont = localStorage.getItem('maa_care_font_v1');
+    const savedFont = allowedFontStacks.includes(storedFont) ? storedFont : allowedFontStacks[0];
     document.body.style.fontFamily = savedFont;
+    localStorage.setItem('maa_care_font_v1', savedFont);
     const sel = document.getElementById('fontSelect');
     if (sel) sel.value = savedFont;
 
@@ -1532,7 +1497,7 @@ ion>
         return original.apply(this,args);
       };
     }
-    ['addMedicine','addMeal','addExercise','openEditModal','saveEditMed','deleteItem','loadSampleMotherRoutine','clearHistory','applyImportBackup'].forEach(loveliGuardAdmin);
+    ['addMedicine','addMeal','addExercise','openEditModal','saveEditMed','deleteItem','loadSampleMotherRoutine','clearHistory'].forEach(loveliGuardAdmin);
 
     async function loveliLogin() {
       if (loveliAuthBusy) return;
