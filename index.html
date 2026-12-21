@@ -154,11 +154,10 @@ ion>
         </div>
 
         <!-- Tabs -->
-        <div class="grid grid-cols-4 gap-1.5 text-xs">
+        <div class="grid grid-cols-3 gap-1.5 text-xs">
             <button onclick="setTab('meds')" id="tab-meds" class="py-2.5 rounded-xl bg-teal-700 text-white font-bold shadow-sm">💊 ওষুধ</button>
             <button onclick="setTab('meals')" id="tab-meals" class="py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold">🍽️ খাবার</button>
             <button onclick="setTab('exercises')" id="tab-exercises" class="py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold">🏃 ব্যায়াম</button>
-            <button onclick="setTab('history')" id="tab-history" class="py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold">📜 হিস্ট্রি</button>
         </div>
 
         
@@ -296,15 +295,6 @@ ion>
 
             <!-- Backup / Restore JSON for sending to Mother -->
             
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5">
-                <label class="block text-xs font-bold text-slate-800">🔤 ফন্ট নির্বাচন (Font)</label>
-                <select id="fontSelect" onchange="applyFont(this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold">
-                    <option value="'Tiro Bangla', serif">ক্লাসিক</option>
-                    <option value="'Atma', 'Hind Siliguri', cursive">আনন্দময় হাতে লেখা</option>
-                    <option value="'Galada', 'Hind Siliguri', cursive">হাতে লেখার স্টাইল</option>
-                </select>
-            </div>
-
         </div>
 
         <!-- MEDS TAB -->
@@ -341,6 +331,14 @@ ion>
             <button onclick="setTab('meals'); closeBottomMenu()">🍽️ খাবার</button>
             <button onclick="setTab('exercises'); closeBottomMenu()">🏃 ব্যায়াম</button>
             <button onclick="setTab('history'); closeBottomMenu()">📜 হিস্ট্রি</button>
+        </div>
+        <div class="mt-2 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <label for="fontSelect" class="block text-xs font-bold text-slate-800">🔤 ফন্ট নির্বাচন</label>
+            <select id="fontSelect" onchange="applyFont(this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold">
+                <option value="'Tiro Bangla', serif">ক্লাসিক</option>
+                <option value="'Atma', 'Hind Siliguri', cursive">আনন্দময় হাতে লেখা</option>
+                <option value="'Galada', 'Hind Siliguri', cursive">হাতে লেখার স্টাইল</option>
+            </select>
         </div>
     </div>
     <nav class="bottom-app-nav" aria-label="প্রধান নেভিগেশন">
@@ -657,7 +655,8 @@ ion>
             currentTab = previous;
             ['meds', 'meals', 'exercises', 'history'].forEach(k => {
                 document.getElementById(`${k}Section`).classList.toggle('hidden', k !== previous);
-                document.getElementById(`tab-${k}`).className = k === previous
+                const tabButton = document.getElementById(`tab-${k}`);
+                if (tabButton) tabButton.className = k === previous
                     ? 'py-2.5 rounded-xl bg-teal-700 text-white font-bold shadow-sm'
                     : 'py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold';
             });
@@ -679,7 +678,8 @@ ion>
         currentTab = t;
         ['meds', 'meals', 'exercises', 'history'].forEach(k => {
             document.getElementById(`${k}Section`).classList.toggle('hidden', k !== t);
-            document.getElementById(`tab-${k}`).className = k === t
+            const tabButton = document.getElementById(`tab-${k}`);
+            if (tabButton) tabButton.className = k === t
                 ? 'py-2.5 rounded-xl bg-teal-700 text-white font-bold shadow-sm'
                 : 'py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold';
         });
