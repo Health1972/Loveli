@@ -15,11 +15,15 @@ import java.util.Locale
 
 class AlarmRingingService : Service() {
     private var player: MediaPlayer? = null
+    @Volatile private var isRinging = false
     private var tts: TextToSpeech? = null
     private val handler = Handler(Looper.getMainLooper())
     private val stopTask = Runnable { stopSelf() }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Only the first alarm is allowed to ring; simultaneous alarms are ignored.
+        if (isRinging) return START_NOT_STICKY
+        isRinging = true
         val itemId = intent?.getLongExtra("itemId", 0L) ?: 0L
         val name = intent?.getStringExtra("name") ?: "আপনার কাজ"
         val spoken = intent?.getStringExtra("spoken") ?: "মা আপনার $name এর সময় হয়ে গেছে"
@@ -80,6 +84,7 @@ class AlarmRingingService : Service() {
         player = null
         try { tts?.stop(); tts?.shutdown() } catch (_: Exception) { }
         tts = null
+        isRinging = false
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
