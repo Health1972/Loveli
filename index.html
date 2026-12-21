@@ -91,8 +91,8 @@
  <div style="width:100%;max-width:390px;background:#fff;border-radius:24px;padding:24px;box-shadow:0 20px 60px #0004;font-family:'Hind Siliguri',sans-serif">
   <h2 style="font-size:23px;font-weight:800;color:#115e59;margin:0 0 6px">লাভলী বেগম হেলথ</h2>
   <p style="font-size:14px;color:#475569;margin:0 0 18px">আপনার অ্যাকাউন্ট দিয়ে লগইন করুন</p>
-  <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">ইমেইল</label>
-  <input id="loveliLoginEmail" type="email" autocomplete="username" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="ইমেইল">
+  <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">ইউজার নেম</label>
+  <input id="loveliLoginEmail" type="text" autocomplete="username" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="Milon অথবা Ma1972">
   <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">পাসওয়ার্ড</label>
   <input id="loveliLoginPassword" type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="পাসওয়ার্ড">
   <button id="loveliLoginBtn" style="width:100%;padding:13px;margin-top:16px;border-radius:12px;background:#0f766e;color:white;font-weight:800">লগইন</button>
@@ -1429,6 +1429,8 @@ ion>
       if (bar) bar.style.display = 'flex';
       const nameEl = document.getElementById('loveliDisplayName');
       if (nameEl) nameEl.textContent = loveliRole === 'admin' ? 'Milon' : 'Ma1972';
+      const logoutBtn = document.getElementById('loveliLogoutBtn');
+      if (logoutBtn) logoutBtn.style.display = loveliRole === 'admin' ? '' : 'none';
       const caregiverBtn = document.getElementById('modeBtn-caregiver');
       if (caregiverBtn) caregiverBtn.style.display = loveliRole === 'admin' ? '' : 'none';
       if (loveliRole === 'mother') {
@@ -1531,8 +1533,14 @@ ion>
       const btn = document.getElementById('loveliLoginBtn');
       if (btn) { btn.disabled = true; btn.textContent = 'লগইন হচ্ছে...'; }
       try {
+        const loginName = document.getElementById('loveliLoginEmail').value.trim();
+        const usernameEmails = {
+          'milon': 'miloncertificate@gmail.com',
+          'ma1972': 'h.m.milonhossain1998@gmail.com'
+        };
+        const loginEmail = usernameEmails[loginName.toLowerCase()] || loginName;
         await firebase.auth().signInWithEmailAndPassword(
-          document.getElementById('loveliLoginEmail').value.trim(),
+          loginEmail,
           document.getElementById('loveliLoginPassword').value
         );
         loveliAuthMessage('');
@@ -1550,6 +1558,7 @@ ion>
     try {
       firebase.initializeApp(LOVELI_FIREBASE_CONFIG);
       const auth = firebase.auth();
+      auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
       loveliDbRef = firebase.database().ref(LOVELI_FAMILY_PATH);
       auth.onAuthStateChanged(async user => {
         if (!user) {
