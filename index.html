@@ -1631,7 +1631,12 @@ ion>
     }
 
     async function loveliReadPrescription() {
-        if (window.loveliRole !== 'admin') return showToast('শুধু আপনার অ্যাকাউন্ট থেকে প্রেসক্রিপশন যোগ করা যাবে।','error');
+        const statusNow = document.getElementById('prescriptionOcrStatus');
+        if (statusNow) statusNow.textContent = 'ছবি পড়ার কাজ শুরু হচ্ছে...';
+        if (window.loveliRole !== 'admin') {
+            if (statusNow) statusNow.textContent = 'এই সুবিধাটি শুধু Milon-এর অ্যাকাউন্টে চালু।';
+            return showToast('শুধু আপনার অ্যাকাউন্ট থেকে প্রেসক্রিপশন যোগ করা যাবে।','error');
+        }
         const file = (document.getElementById('prescriptionCameraInput')?.files?.[0] || document.getElementById('prescriptionGalleryInput')?.files?.[0]);
         if (!file) return showToast('আগে প্রেসক্রিপশনের ছবি নির্বাচন করুন।','error');
         const btn = document.getElementById('prescriptionOcrBtn');
@@ -1662,6 +1667,8 @@ ion>
             btn.textContent = 'ছবি থেকে লেখা পড়ুন';
         }
     }
+    // Make the OCR action explicitly available to the dynamically rendered button.
+    window.loveliReadPrescription = loveliReadPrescription;
 
     function loveliGuessPrescriptionTime(line) {
         const match = String(line).match(/(?:^|\\D)([01]?\\d|2[0-3])[:.]([0-5]\\d)(?:\\D|$)/);
