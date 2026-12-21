@@ -541,9 +541,19 @@ ion>
     }
     syncNotifPermission();
 
+    // Native Android app bridge: keeps local phone alarms scheduled even when this page is closed.
+    function syncAndroidAlarms() {
+        try {
+            if (window.AndroidAlarmBridge && typeof window.AndroidAlarmBridge.syncSchedule === 'function') {
+                window.AndroidAlarmBridge.syncSchedule(JSON.stringify(items));
+            }
+        } catch (e) { console.warn('Android alarm sync failed', e); }
+    }
+
     function saveAll() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
         localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
+        syncAndroidAlarms();
         renderCounts();
         renderCurrentTab();
     }
@@ -1170,7 +1180,7 @@ ion>
             lastCheckedMinute = stamp;
             renderCurrentTab();
             let changed = false;
-            if (!activeAlarmItem) {
+            if (!window.AndroidAlarmBridge && !activeAlarmItem) {
                 for (const it of items) {
                     const cs = getCourseStatus(it);
                     if (cs && cs.expired) continue;
@@ -1210,6 +1220,7 @@ ion>
     renderCounts();
     renderCurrentTab();
     goHome();
+    setTimeout(syncAndroidAlarms, 1200);
 
     const SYNC_CFG_KEY = 'maa_care_sync_cfg_v1';
     const SYNC_DIRTY_KEY = 'maa_care_sync_dirty_v1';
