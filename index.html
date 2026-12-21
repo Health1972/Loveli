@@ -120,6 +120,14 @@
         </div>
     </header>
 
+    <section id="homeUpcomingPanel" class="hidden px-4 pt-4 space-y-3" aria-live="polite">
+        <div class="flex items-center justify-between px-1">
+            <h2 class="text-base font-extrabold text-teal-900">⏰ আসন্ন কাজের রিমাইন্ডার</h2>
+            <span class="text-xs text-slate-500">সময়ের ১ মিনিট আগে দেখাবে</span>
+        </div>
+        <div id="homeUpcomingList" class="space-y-2"></div>
+    </section>
+
     <!-- Main Content -->
     <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
         <!-- Mode Switcher: Caregiver (Edit) vs Mother (Big Buttons) -->
@@ -563,6 +571,8 @@
         activeDayPart = 'সকাল';
         tabNavigationStack.length = 0;
         document.querySelector('main')?.classList.add('home-view');
+        document.getElementById('homeUpcomingPanel')?.classList.remove('hidden');
+        renderHomeUpcoming();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function navigateBack() {
@@ -595,6 +605,7 @@
         const wasHome = main?.classList.contains('home-view');
         if (t !== currentTab && !wasHome) tabNavigationStack.push(currentTab);
         main?.classList.remove('home-view');
+        document.getElementById('homeUpcomingPanel')?.classList.add('hidden');
         currentTab = t;
         ['meds', 'meals', 'exercises', 'history'].forEach(k => {
             document.getElementById(`${k}Section`).classList.toggle('hidden', k !== t);
@@ -628,6 +639,41 @@
         if (!['সকাল', 'দুপুর', 'রাত'].includes(part)) return;
         activeDayPart = part;
         renderCurrentTab();
+    }
+
+    function renderHomeUpcoming() {
+        const panel = document.getElementById('homeUpcomingPanel');
+        const box = document.getElementById('homeUpcomingList');
+        if (!panel || !box || panel.classList.contains('hidden')) return;
+        const now = new Date();
+        const tKey = todayKey();
+        const upcoming = items.filter(it => {
+            if (it.lastDoneDate === tKey) return false;
+            const course = getCourseStatus(it);
+            if (course && course.expired) return false;
+            const [hh, mm] = String(it.time || '00:00').split(':').map(Number);
+            const due = new Date(now);
+            due.setHours(hh || 0, mm || 0, 0, 0);
+            return (due.getTime() - now.getTime()) <= 60000;
+        }).sort((a, b) => a.time.localeCompare(b.time));
+        if (!upcoming.length) {
+            box.innerHTML = '<div class="card-box rounded-2xl p-4 text-center text-sm text-slate-500">এখন ১ মিনিটের মধ্যে কোনো নির্ধারিত কাজ নেই।</div>';
+            return;
+        }
+        box.innerHTML = upcoming.map(it => {
+            const kind = it.kind === 'med' ? '💊 ওষুধ' : (it.kind === 'meal' ? '🍽️ খাবার' : '🏃 ব্যায়াম');
+            const detail = it.kind === 'med' ? (it.dose || '') : (it.kind === 'meal' ? (it.note || '') : (it.duration || ''));
+            return `<div class="card-box rounded-2xl p-4 border-l-4 border-amber-400">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-amber-800">${kind} • ${format12hBn(it.time)}</p>
+                        <p class="font-extrabold text-slate-900 mt-1">${esc(it.name)}</p>
+                        ${detail ? `<p class="text-xs text-slate-600 mt-1">${esc(detail)}</p>` : ''}
+                    </div>
+                    <button onclick="markDone(${it.id})" class="shrink-0 px-3 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">সম্পন্ন</button>
+                </div>
+            </div>`;
+        }).join('');
     }
 
     function renderCurrentTab() {
@@ -1022,10 +1068,10 @@
         const say = () => {
             playChime();
             const msg = it.kind === 'med'
-                ? `আপনার ${it.name} খাওয়ার সময় হয়েছে। ${it.dose || ''}`
+                ? `১০ মিনিটের মধ্যে আপনার ${it.name} খাওয়ার সময় হবে। ${it.dose || ''}`
                 : (it.kind === 'meal'
-                    ? `আপনার ${it.name} খাওয়ার সময় হয়েছে। ${it.note || ''}`
-                    : `আপনার ${it.name} ব্যায়ামের সময় হয়েছে।`);
+                    ? `১০ মিনিটের মধ্যে আপনার ${it.name} খাওয়ার সময় হবে। ${it.note || ''}`
+                    : `১০ মিনিটের মধ্যে আপনার ${it.name} ব্যায়ামের সময় হবে।`);
             setTimeout(() => speakBn(msg), 650);
         };
         say();
@@ -1069,24 +1115,33 @@
         const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
         const tKey = todayKey();
         const stamp = `${tKey}_${hhmm}`;
-        if (stamp === lastCheckedMinute || activeAlarmItem) return;
-        lastCheckedMinute = stamp;
-
-        let changed = false;
-        for (const it of items) {
-            const cs = getCourseStatus(it);
-            if (cs && cs.expired) continue;
-            if (it.time === hhmm && it.lastDoneDate !== tKey && it.lastAlarmDate !== tKey) {
-                it.lastAlarmDate = tKey;
-                changed = true;
-                triggerAlarmOverlay(it);
-                break;
+        if (stamp !== lastCheckedMinute) {
+            lastCheckedMinute = stamp;
+            let changed = false;
+            if (!activeAlarmItem) {
+                for (const it of items) {
+                    const cs = getCourseStatus(it);
+                    if (cs && cs.expired) continue;
+                    if (it.lastDoneDate === tKey || it.lastAlarmDate === tKey) continue;
+                    const [hh, mm] = String(it.time || '').split(':').map(Number);
+                    if (!Number.isFinite(hh) || !Number.isFinite(mm)) continue;
+                    const due = new Date(now);
+                    due.setHours(hh, mm, 0, 0);
+                    const minutesUntil = (due.getTime() - now.getTime()) / 60000;
+                    if (minutesUntil <= 10 && minutesUntil >= 0) {
+                        it.lastAlarmDate = tKey;
+                        changed = true;
+                        triggerAlarmOverlay(it);
+                        break;
+                    }
+                }
+            }
+            if (changed) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+                renderCounts();
             }
         }
-        if (changed) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-            renderCounts();
-        }
+        renderHomeUpcoming();
     }, 2000);
 
 
