@@ -99,7 +99,8 @@
   <p id="loveliAuthError" style="font-size:12px;color:#be123c;margin:12px 0 0"></p>
  </div>
 </div>
-<div id="loveliAccountBar" style="display:none;position:fixed;right:10px;top:10px;z-index:90">
+<div id="loveliAccountBar" style="display:none;position:fixed;right:10px;top:10px;z-index:90;display:flex;align-items:center;gap:6px">
+ <span id="loveliDisplayName" style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;color:#115e59"></span>
  <button id="loveliLogoutBtn" style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700">লগআউট</button>
 </div>
 
@@ -1425,7 +1426,9 @@ ion>
         return false;
       }
       if (gate) gate.style.display = 'none';
-      if (bar) bar.style.display = 'block';
+      if (bar) bar.style.display = 'flex';
+      const nameEl = document.getElementById('loveliDisplayName');
+      if (nameEl) nameEl.textContent = loveliRole === 'admin' ? 'Milon' : 'Ma1972';
       const caregiverBtn = document.getElementById('modeBtn-caregiver');
       if (caregiverBtn) caregiverBtn.style.display = loveliRole === 'admin' ? '' : 'none';
       if (loveliRole === 'mother') {
