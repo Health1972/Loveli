@@ -267,6 +267,18 @@ ion>
                         </select>
                     </div>
                 </div>
+                <div id="medWeeklyDayWrap" class="hidden">
+                    <label class="block text-[11px] text-slate-600 font-bold mb-1">সপ্তাহের কোন দিন?</label>
+                    <select id="medWeeklyDayInput" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-teal-600">
+                        <option value="0">রবিবার</option>
+                        <option value="1">সোমবার</option>
+                        <option value="2">মঙ্গলবার</option>
+                        <option value="3">বুধবার</option>
+                        <option value="4">বৃহস্পতিবার</option>
+                        <option value="5">শুক্রবার</option>
+                        <option value="6">শনিবার</option>
+                    </select>
+                </div>
                 <button onclick="addMedicine()" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition">
                     + ওষুধ সেভ করুন
                 </button>
@@ -1055,6 +1067,10 @@ ion>
         showToast(`✅ "${name}" (${slot}) খাবারের রুটিন সেভ হয়েছে।`);
     }
 
+    document.getElementById('medWeeklyInput')?.addEventListener('change', function() {
+        document.getElementById('medWeeklyDayWrap')?.classList.toggle('hidden', this.value !== 'weekly');
+    });
+
     function addMedicine() {
         const name = document.getElementById('medNameInput').value.trim();
         const time = document.getElementById('medTimeInput').value;
@@ -1063,6 +1079,7 @@ ion>
         const courseDaysRaw = document.getElementById('medCourseDaysInput')?.value.trim();
         const courseDays = courseDaysRaw ? Math.max(1, parseInt(courseDaysRaw, 10) || 0) : null;
         const weekly = document.getElementById('medWeeklyInput')?.value === 'weekly';
+        const weeklyDayOfWeek = weekly ? Number(document.getElementById('medWeeklyDayInput')?.value ?? 0) : null;
         if (!name || !time) return showToast('⚠️ ওষুধের নাম ও সময় দিন।', 'error');
 
         items.push({
@@ -1075,6 +1092,7 @@ ion>
             courseDays,
             weeklyIntervalDays: weekly ? 7 : null,
             weeklyStartDate: weekly ? todayKey() : null,
+            weeklyDayOfWeek,
             courseStartDate: courseDays ? todayKey() : null,
             courseCompletedDismissed: false,
             lastDoneDate: null,
@@ -1084,6 +1102,7 @@ ion>
         document.getElementById('medColorInput').value = '';
         if (document.getElementById('medCourseDaysInput')) document.getElementById('medCourseDaysInput').value = '';
         if (document.getElementById('medWeeklyInput')) document.getElementById('medWeeklyInput').value = 'daily';
+        if (document.getElementById('medWeeklyDayWrap')) document.getElementById('medWeeklyDayWrap').classList.add('hidden');
         saveAll();
         showToast(courseDays ? `✅ "${name}" (${enToBn(courseDays)} দিনের কোর্স) সেভ হয়েছে।` : `✅ "${name}" সেভ হয়েছে।`);
     }
@@ -1149,6 +1168,9 @@ ion>
     }
 
     function isWeeklyOccurrenceToday(it, date = new Date()) {
+        if (it.weeklyDayOfWeek !== null && it.weeklyDayOfWeek !== undefined && it.weeklyDayOfWeek !== '') {
+            return date.getDay() === Number(it.weeklyDayOfWeek);
+        }
         const interval = Number(it.weeklyIntervalDays || 0);
         if (interval <= 0) return true;
         const start = parseKeyToDate(it.weeklyStartDate || todayKey());
