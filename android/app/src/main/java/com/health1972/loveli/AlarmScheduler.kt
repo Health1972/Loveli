@@ -48,6 +48,13 @@ object AlarmScheduler {
         scheduleAll(context, items)
     }
 
+    fun clearAndCancel(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val old = try { JSONArray(prefs.getString(ITEMS, "[]") ?: "[]") } catch (_: Exception) { JSONArray() }
+        cancelItems(context, old)
+        prefs.edit().putString(ITEMS, "[]").apply()
+    }
+
     fun markAlarmFiredAndScheduleNext(context: Context, itemId: Long) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val items = try { JSONArray(prefs.getString(ITEMS, "[]") ?: "[]") } catch (_: Exception) { JSONArray() }
