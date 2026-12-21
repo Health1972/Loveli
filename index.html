@@ -699,12 +699,13 @@
     }
     syncNotifPermission();
 
-    // Native Android app bridge: keeps local phone alarms scheduled even when this page is closed.
+    // Native Android alarms are enabled only for the authenticated mother's phone.
     function syncAndroidAlarms() {
         try {
-            if (window.AndroidAlarmBridge && typeof window.AndroidAlarmBridge.syncSchedule === 'function') {
-                window.AndroidAlarmBridge.syncSchedule(JSON.stringify(items));
-            }
+            if (!window.AndroidAlarmBridge || typeof window.AndroidAlarmBridge.syncSchedule !== 'function') return;
+            const role = window.loveliRole;
+            if (role === 'mother') window.AndroidAlarmBridge.syncSchedule(JSON.stringify(items), role);
+            else if (role === 'admin' || role === 'unauthorized') window.AndroidAlarmBridge.syncSchedule('[]', role);
         } catch (e) { console.warn('Android alarm sync failed', e); }
     }
 
@@ -1716,6 +1717,7 @@
     function loveliSetRole(uid) {
       loveliRole = uid === LOVELI_ADMIN_UID ? 'admin' : (uid === LOVELI_MOTHER_UID ? 'mother' : 'unauthorized');
       window.loveliRole = loveliRole;
+      syncAndroidAlarms();
       const gate = document.getElementById('loveliAuthGate');
       const bar = document.getElementById('loveliAccountBar');
       if (loveliRole === 'unauthorized') {
@@ -1862,6 +1864,7 @@
       auth.onAuthStateChanged(async user => {
         if (!user) {
           loveliRole = null; window.loveliRole = null;
+          try { window.AndroidAlarmBridge?.syncSchedule('[]', 'unauthorized'); } catch (e) {}
           document.getElementById('loveliAuthGate').style.display = 'flex';
           document.getElementById('loveliAccountBar').style.display = 'none';
           return;
