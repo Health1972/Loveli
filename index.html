@@ -87,6 +87,9 @@
     .bottom-menu .menu-setting-row + .menu-setting-row { border-top:1px solid #e5e7eb; }
     .bottom-menu .menu-setting-label { display:block; }
     .bottom-menu .menu-font-row select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:0; }
+    #historyList { width:100%; }
+    #historyList table { border-spacing:0; }
+    #historyList th { white-space:nowrap; }
     main.home-view { padding-bottom:1rem !important; }
     main.home-view #caregiverPanel, main.home-view #pwaUpdateBanner, main.home-view #toast, main.home-view #medsSection, main.home-view #mealsSection, main.home-view #exercisesSection, main.home-view #historySection { display:none !important; }
 </style>
@@ -1093,28 +1096,45 @@ ion>
     function renderHistory() {
         const box = document.getElementById('historyList');
         if (!historyLogs.length) {
-            box.innerHTML = `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো হিস্ট্রি জমা হয়নি।</div>`;
+            box.innerHTML = `<div class="card-box rounded-2xl p-8 text-center text-sm text-slate-500">এখনও কোনো হিস্ট্রি জমা হয়নি।</div>`;
             return;
         }
-        const groups = {};
-        historyLogs.forEach(h => {
-            if (!groups[h.dateKey]) groups[h.dateKey] = { label: h.dateLabel, rows: [] };
-            groups[h.dateKey].rows.push(h);
-        });
-        box.innerHTML = Object.keys(groups).sort((a, b) => b.localeCompare(a)).map(k => `
-            <div class="card-box rounded-2xl p-4 space-y-2">
-                <p class="text-xs font-extrabold text-teal-900 border-b border-slate-100 pb-2">📅 ${esc(groups[k].label)}</p>
-                ${groups[k].rows.map(r => `
-                    <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 text-xs">
-                        <div>
-                            <p class="font-bold text-slate-900">${r.kind === 'med' ? '💊' : (r.kind === 'meal' ? '🍽️' : '🏃')} ${esc(r.name)}</p>
-                            <p class="text-[11px] text-slate-500">${esc(r.detail)}</p>
-                        </div>
-                        <span class="font-bold text-teal-700">🕒 ${esc(r.timeLabel)}</span>
-                    </div>
-                `).join('')}
+        const rows = [...historyLogs].sort((a, b) =>
+            String(b.dateKey || '').localeCompare(String(a.dateKey || '')) ||
+            String(b.timeLabel || '').localeCompare(String(a.timeLabel || ''))
+        );
+        const typeLabel = kind => kind === 'med' ? 'ওষুধ' : (kind === 'meal' ? 'খাবার' : 'ব্যায়াম');
+        box.innerHTML = `
+            <div class="overflow-x-auto rounded-xl border border-slate-300 bg-white shadow-sm">
+                <table class="w-full border-collapse text-left text-xs" style="min-width:620px">
+                    <thead class="bg-slate-100 text-slate-800">
+                        <tr>
+                            <th class="border border-slate-300 px-3 py-3 font-extrabold">ক্রম</th>
+                            <th class="border border-slate-300 px-3 py-3 font-extrabold">তারিখ</th>
+                            <th class="border border-slate-300 px-3 py-3 font-extrabold">সময়</th>
+                            <th class="border border-slate-300 px-3 py-3 font-extrabold">ধরন</th>
+                            <th class="border border-slate-300 px-3 py-3 font-extrabold">কাজের নাম</th>
+                            <th class="border border-slate-300 px-3 py-3 font-extrabold">বিস্তারিত</th>
+                            <th class="border border-slate-300 px-3 py-3 font-extrabold">অবস্থা</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows.map((r, i) => `
+                            <tr class="${i % 2 ? 'bg-slate-50' : 'bg-white'}">
+                                <td class="border border-slate-200 px-3 py-3">${i + 1}</td>
+                                <td class="border border-slate-200 px-3 py-3 whitespace-nowrap">${esc(r.dateLabel || r.dateKey || '')}</td>
+                                <td class="border border-slate-200 px-3 py-3 whitespace-nowrap">${esc(r.timeLabel || '')}</td>
+                                <td class="border border-slate-200 px-3 py-3 whitespace-nowrap">${typeLabel(r.kind)}</td>
+                                <td class="border border-slate-200 px-3 py-3 font-bold">${esc(r.name || '')}</td>
+                                <td class="border border-slate-200 px-3 py-3">${esc(r.detail || '—')}</td>
+                                <td class="border border-slate-200 px-3 py-3 whitespace-nowrap font-bold text-emerald-700">✓ সম্পন্ন</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
             </div>
-        `).join('');
+            <p class="px-1 pt-2 text-[11px] text-slate-500">সব রেকর্ড তারিখ ও সময় অনুযায়ী সাজানো। পুরো টেবিল দেখতে আঙুল দিয়ে ডানে-বামে সরান।</p>
+        `;
     }
 
     function clearHistory() {
