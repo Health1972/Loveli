@@ -489,7 +489,8 @@ ion>
         const now = new Date();
         const englishDate = new Intl.DateTimeFormat('bn-BD-u-ca-gregory', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
         const banglaDate = getBanglaCalendarDate(now);
-        const arabicDate = new Intl.DateTimeFormat('bn-BD-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+        const hijriParts = new Intl.DateTimeFormat('bn-BD', { calendar: 'islamic', numberingSystem: 'beng', day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(now);
+        const arabicDate = hijriParts.filter(part => ['day', 'month', 'year'].includes(part.type)).map(part => part.value).join(' ');
         const weekday = new Intl.DateTimeFormat('bn-BD', { weekday: 'long' }).format(now);
         const time = new Intl.DateTimeFormat('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(now);
         const text = [englishDate, banglaDate, arabicDate, weekday, time].join('|');
