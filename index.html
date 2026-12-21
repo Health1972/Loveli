@@ -78,7 +78,7 @@
     .bottom-app-nav button { min-height: 48px; border-radius: 14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:#475569; font-weight:700; font-size:11px; }
     .bottom-app-nav button:active { background:#f1f5f9; }
     .bottom-app-nav .nav-symbol { font-family:Arial,sans-serif; font-size:22px; line-height:1.1; }
-    .bottom-menu { position:fixed; z-index:49; left:50%; bottom:calc(76px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(calc(100% - 32px),440px); background:white; border:1px solid #e2e8f0; border-radius:20px; padding:12px; box-shadow:0 12px 35px rgba(15,23,42,.18); }
+    .bottom-menu { position:fixed; z-index:1000; left:50%; bottom:calc(76px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(calc(100% - 32px),440px); background:white; border:1px solid #e2e8f0; border-radius:20px; padding:12px; box-shadow:0 12px 35px rgba(15,23,42,.18); }
     .bottom-menu button { padding:12px 8px; border-radius:12px; background:#f8fafc; color:#0f172a; font-size:13px; font-weight:700; }
     main.home-view { padding-bottom:1rem !important; }
     main.home-view #caregiverPanel, main.home-view #pwaUpdateBanner, main.home-view #toast, main.home-view #medsSection, main.home-view #mealsSection, main.home-view #exercisesSection, main.home-view #historySection { display:none !important; }
@@ -628,10 +628,19 @@ ion>
 
     const tabNavigationStack = [];
     function toggleBottomMenu() {
-        document.getElementById('bottomQuickMenu')?.classList.toggle('hidden');
+        const menu = document.getElementById('bottomQuickMenu');
+        if (!menu) return;
+        const willOpen = menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !willOpen);
+        menu.style.display = willOpen ? 'block' : 'none';
+        menu.setAttribute('aria-hidden', willOpen ? 'false' : 'true');
     }
     function closeBottomMenu() {
-        document.getElementById('bottomQuickMenu')?.classList.add('hidden');
+        const menu = document.getElementById('bottomQuickMenu');
+        if (!menu) return;
+        menu.classList.add('hidden');
+        menu.style.display = 'none';
+        menu.setAttribute('aria-hidden', 'true');
     }
     function goHome() {
         closeBottomMenu();
