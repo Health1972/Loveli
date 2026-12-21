@@ -95,6 +95,47 @@
     main.home-view { padding-bottom:1rem !important; }
     main.home-view #caregiverPanel, main.home-view #pwaUpdateBanner, main.home-view #toast, main.home-view #medsSection, main.home-view #mealsSection, main.home-view #exercisesSection, main.home-view #historySection { display:none !important; }
     #historyPage:not(.hidden) { display:block !important; }
+
+    /* Only the requested calendar, bottom-navigation and mobile-back fixes */
+    main.home-view { padding-bottom:calc(88px + env(safe-area-inset-bottom)) !important; }
+    #homeUpcomingPanel { padding-bottom:calc(88px + env(safe-area-inset-bottom)) !important; }
+    #calendarPage {
+        position:fixed !important; inset:0 !important; z-index:100001 !important;
+        width:100% !important; height:100vh !important; height:100dvh !important;
+        min-height:0 !important; overflow:hidden !important;
+        padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) !important;
+        box-sizing:border-box !important;
+    }
+    #calendarPage:not(.hidden) { display:flex !important; }
+    #calendarPage > div {
+        width:100% !important; max-width:960px !important; height:100% !important;
+        min-height:0 !important; margin:0 auto !important;
+        display:flex !important; flex-direction:column !important; gap:8px !important;
+    }
+    #calendarPage > div > .flex.items-center.justify-between { flex:0 0 auto; }
+    #calendarPage .card-box {
+        flex:1 1 auto !important; min-height:0 !important; overflow:hidden !important;
+        display:flex !important; flex-direction:column !important;
+        padding:8px !important; gap:5px !important;
+    }
+    #calendarPage .card-box > .flex.items-center.justify-between { flex:0 0 auto; margin-bottom:4px !important; }
+    #calendarPage .grid.grid-cols-7.gap-1.text-center { flex:0 0 auto; margin-bottom:2px !important; }
+    #calendarGrid {
+        flex:1 1 0 !important; min-height:0 !important;
+        display:grid !important; grid-template-columns:repeat(7,minmax(0,1fr)) !important;
+        grid-template-rows:repeat(6,minmax(0,1fr)) !important; gap:3px !important;
+    }
+    #calendarGrid > div { min-height:0 !important; overflow:hidden !important; padding:2px !important; }
+    #calendarGrid > div > div { line-height:1.1 !important; }
+    #calendarTodayDetails { font-size:clamp(10px,2.8vw,13px) !important; line-height:1.2 !important; }
+    #calendarPage .card-box > .mt-3 { flex:0 0 auto; margin-top:4px !important; padding:6px 8px !important; }
+    @media (max-height:620px) {
+        #calendarPage { padding-top:5px !important; padding-bottom:5px !important; }
+        #calendarPage > div { gap:4px !important; }
+        #calendarPage .card-box { padding:5px !important; gap:2px !important; }
+        #calendarPage .card-box > .mt-3 { padding:4px 6px !important; }
+        #calendarTodayDetails { font-size:10px !important; }
+    }
 </style>
 
 
@@ -126,7 +167,7 @@
         <div class="flex items-center justify-between gap-2 mb-4">
             <div>
                 <h1 class="text-xl font-bold leading-tight">লাভলী বেগম হেলথ</h1>
-                <p id="liveClock" class="text-xs text-teal-100 mt-0.5">লোড হচ্ছে...</p>
+                <button type="button" id="liveClock" onclick="openCalendarPage()" aria-label="ক্যালেন্ডার খুলুন" class="block w-full text-left text-xs text-teal-100 mt-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg">লোড হচ্ছে...</button>
             </div>
         </div>
 
