@@ -998,10 +998,12 @@ ion>
             if (it.lastDoneDate === tKey) return false;
             const course = getCourseStatus(it);
             if (course && course.expired) return false;
-            const [hh, mm] = String(it.time || '00:00').split(':').map(Number);
+            const [hh, mm] = String(it.time || '').split(':').map(Number);
+            if (!Number.isFinite(hh) || !Number.isFinite(mm)) return false;
             const due = new Date(now);
-            due.setHours(hh || 0, mm || 0, 0, 0);
-            return (due.getTime() - now.getTime()) <= 30 * 60000;
+            due.setHours(hh, mm, 0, 0);
+            const remaining = due.getTime() - now.getTime();
+            return remaining >= 0 && remaining <= 30 * 60000;
         }).sort((a, b) => a.time.localeCompare(b.time));
         if (!upcoming.length) {
             box.innerHTML = '<div class="card-box rounded-2xl p-4 text-center text-sm text-slate-500">এখন ৩০ মিনিটের মধ্যে কোনো নির্ধারিত কাজ নেই।</div>';
@@ -1143,7 +1145,8 @@ ion>
         const now = new Date();
         const due = new Date(now);
         due.setHours(hh, mm, 0, 0);
-        return (due.getTime() - now.getTime()) <= 30 * 60000;
+        const remaining = due.getTime() - now.getTime();
+        return remaining >= 0 && remaining <= 30 * 60000;
     }
 
     function markDone(id) {
