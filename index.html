@@ -85,6 +85,7 @@
     .bottom-menu .menu-settings-list { display:flex; flex-direction:column; gap:0; width:100%; }
     .bottom-menu .menu-setting-row { position:relative; display:flex; align-items:center; width:100%; min-height:56px; padding:16px 4px; background:#fff; color:#111827; text-align:left; font-size:16px; font-weight:500; border:0; border-radius:0; box-shadow:none; }
     .bottom-menu .menu-setting-row + .menu-setting-row { border-top:1px solid #e5e7eb; }
+    .bottom-menu .menu-setting-icon { display:inline-flex; align-items:center; justify-content:center; width:30px; margin-right:10px; font-family:Arial,sans-serif; font-size:19px; flex:0 0 30px; }
     .bottom-menu .menu-setting-label { display:block; }
     .bottom-menu .menu-font-row select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:0; }
     #historyList { width:100%; }
@@ -336,16 +337,16 @@ ion>
     <div id="bottomQuickMenu" class="bottom-menu hidden" role="menu" aria-label="সেটিংস" aria-hidden="true">
         <div class="menu-settings-list">
             <button type="button" role="menuitem" onclick="openHistoryPage()" class="menu-setting-row">
-                <span class="menu-setting-label">ইতিহাস</span>
+                <span class="menu-setting-icon" aria-hidden="true">📋</span><span class="menu-setting-label">ইতিহাস</span>
             </button>
             <button type="button" role="menuitem" onclick="testVoice()" class="menu-setting-row">
-                <span class="menu-setting-label">🔊 ভয়েস টেস্ট</span>
+                <span class="menu-setting-icon" aria-hidden="true">🔊</span><span class="menu-setting-label">ভয়েস টেস্ট</span>
             </button>
             <button type="button" role="menuitem" onclick="requestNotif()" id="notifBtn" class="menu-setting-row">
-                <span class="menu-setting-label">🔔 অনুমতি</span>
+                <span class="menu-setting-icon" aria-hidden="true">🔔</span><span class="menu-setting-label">অনুমতি</span>
             </button>
             <div class="menu-setting-row menu-font-row" role="menuitem">
-                <span class="menu-setting-label">ফন্ট নির্বাচন</span>
+                <span class="menu-setting-icon" aria-hidden="true">🔤</span><span class="menu-setting-label">ফন্ট নির্বাচন</span>
                 <select id="fontSelect" aria-label="ফন্ট নির্বাচন" onchange="applyFont(this.value)">
                     <option value="'Tiro Bangla', serif">ক্লাসিক</option>
                     <option value="'Atma', 'Hind Siliguri', cursive">আনন্দময় হাতে লেখা</option>
@@ -467,10 +468,17 @@ ion>
     let lastClockText = '';
     function updateClock() {
         const now = new Date();
-        const text = now.toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        const timeText = now.toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        const banglaDate = new Intl.DateTimeFormat('bn-BD-u-ca-beng', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+        const arabicDate = new Intl.DateTimeFormat('bn-BD-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+        const text = timeText + '\\nবাংলা তারিখ: ' + banglaDate + '\\nআরবি তারিখ: ' + arabicDate;
         if (text !== lastClockText) {
             lastClockText = text;
-            document.getElementById('liveClock').textContent = text;
+            const clock = document.getElementById('liveClock');
+            if (clock) {
+                clock.textContent = text;
+                clock.style.whiteSpace = 'pre-line';
+            }
         }
     }
     setInterval(updateClock, 1000);
@@ -658,9 +666,14 @@ ion>
     }
     function goHome() {
         closeBottomMenu();
+        const historyPage = document.getElementById('historyPage');
+        if (historyPage) historyPage.classList.add('hidden');
+        historyReturnState = null;
+        const main = document.querySelector('main');
+        main?.classList.remove('hidden');
+        main?.classList.add('home-view');
         activeDayPart = 'সকাল';
         tabNavigationStack.length = 0;
-        document.querySelector('main')?.classList.add('home-view');
         document.getElementById('homeUpcomingPanel')?.classList.remove('hidden');
         renderHomeUpcoming();
         window.scrollTo({ top: 0, behavior: 'smooth' });
