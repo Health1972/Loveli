@@ -101,8 +101,8 @@ class MainActivity : Activity() {
         }
         web.evaluateJavascript(
             "(function(){try{return typeof navigateBack==='function' && navigateBack()===true;}catch(e){return false;}})()"
-        ) { handled ->
-            if (handled?.trim()?.trim('"') != "true") runOnUiThread { finish() }
+        ) { _ ->
+            // Keep the app open at the home screen; JavaScript handles in-app back navigation.
         }
     }
 
