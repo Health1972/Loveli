@@ -91,8 +91,8 @@
  <div style="width:100%;max-width:390px;background:#fff;border-radius:24px;padding:24px;box-shadow:0 20px 60px #0004;font-family:'Hind Siliguri',sans-serif">
   <h2 style="font-size:23px;font-weight:800;color:#115e59;margin:0 0 6px">লাভলী বেগম হেলথ</h2>
   <p style="font-size:14px;color:#475569;margin:0 0 18px">আপনার অ্যাকাউন্ট দিয়ে লগইন করুন</p>
-  <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">ইমেইল</label>
-  <input id="loveliLoginEmail" type="email" autocomplete="username" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="ইমেইল">
+  <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">ইউজার নেম</label>
+  <input id="loveliLoginEmail" type="text" autocomplete="username" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="Milon অথবা Ma1972">
   <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 5px">পাসওয়ার্ড</label>
   <input id="loveliLoginPassword" type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px" placeholder="পাসওয়ার্ড">
   <button id="loveliLoginBtn" type="button" style="width:100%;padding:13px;margin-top:16px;border-radius:12px;background:#0f766e;color:white;font-weight:800">লগইন</button>
@@ -624,9 +624,6 @@ ion>
         const mealCard = document.getElementById('caregiverMealCard');
         const exCard = document.getElementById('caregiverExerciseCard');
         if (!medCard || !mealCard || !exCard) return;
-        const prescriptionCard = document.getElementById('prescriptionImportCard');
-        if (prescriptionCard) prescriptionCard.classList.toggle('hidden', currentTab !== 'meds');
-
         if (currentTab === 'meds') {
             medCard.classList.remove('hidden');
             mealCard.classList.add('hidden');
@@ -764,8 +761,6 @@ ion>
     }
 
     function renderCurrentTab() {
-        // Preserve the live prescription image/OCR editor from any timer or sync-triggered redraw.
-        if (currentTab === 'meds' && window.loveliPrescriptionBusy) return;
         if (currentTab === 'meds') renderMeds();
         else if (currentTab === 'meals') renderMeals();
         else if (currentTab === 'exercises') renderExercises();
@@ -950,18 +945,12 @@ ion>
         return hour < 11 ? 'সকাল' : (hour < 17 ? 'দুপুর' : 'রাত');
     }
 
-    function renderPrescriptionImportCard() {
-        if (mode !== 'caregiver' || window.loveliRole !== 'admin') return '';
-        return "<section id=\"prescriptionImportCard\" class=\"card-box rounded-2xl p-3 space-y-3 border border-teal-200\">\n                <div>\n                    <h3 class=\"text-sm font-extrabold text-teal-900\">📷 প্রেসক্রিপশনের ছবি থেকে ওষুধ যোগ</h3>\n                    <p class=\"text-xs text-slate-600 mt-1\">ছবি থেকে লেখা পড়ে খসড়া তৈরি হবে। যাচাই না করে কিছুই সেভ হবে না।</p>\n                </div>\n                <div class=\"grid grid-cols-2 gap-2\">\n                    <button type=\"button\" onclick=\"document.getElementById('prescriptionCameraInput').click()\" class=\"py-2.5 rounded-xl bg-teal-700 text-white text-sm font-bold\">📷 ক্যামেরা</button>\n                    <button type=\"button\" onclick=\"document.getElementById('prescriptionGalleryInput').click()\" class=\"py-2.5 rounded-xl bg-white border border-teal-300 text-teal-900 text-sm font-bold\">🖼️ গ্যালারি</button>\n                </div>\n                <input id=\"prescriptionCameraInput\" type=\"file\" accept=\"image/*\" capture=\"environment\" class=\"hidden\">\n                <input id=\"prescriptionGalleryInput\" type=\"file\" accept=\"image/*\" class=\"hidden\">\n                <img id=\"prescriptionImagePreview\" class=\"hidden w-full max-h-64 object-contain rounded-xl border border-slate-200 bg-slate-50\" alt=\"প্রেসক্রিপশনের নির্বাচিত ছবি\">\n                <button type=\"button\" onclick=\"loveliReadPrescription()\" id=\"prescriptionOcrBtn\" class=\"w-full py-2.5 rounded-xl bg-teal-700 text-white text-sm font-bold\">ছবি থেকে লেখা পড়ুন</button>\n                <p id=\"prescriptionOcrStatus\" class=\"text-xs text-slate-600\" aria-live=\"polite\"></p>\n                <label for=\"prescriptionOcrText\" class=\"block text-xs font-bold text-slate-700\">পড়া লেখা (প্রয়োজনে ঠিক করুন; প্রতি ওষুধ এক লাইনে)</label>\n                <textarea id=\"prescriptionOcrText\" rows=\"5\" class=\"w-full bg-white border border-slate-200 rounded-xl p-3 text-sm\" placeholder=\"ছবি পড়ার পর লেখা এখানে আসবে।\"></textarea>\n                <button type=\"button\" onclick=\"loveliBuildPrescriptionDrafts()\" class=\"w-full py-2.5 rounded-xl bg-sky-700 text-white text-sm font-bold\">ওষুধের খসড়া তৈরি করুন</button>\n                <div id=\"prescriptionDraftList\" class=\"space-y-2\"></div>\n                <p class=\"text-[11px] text-amber-800 bg-amber-50 rounded-xl p-2\">⚠️ হাতের লেখা অস্পষ্ট হলে OCR ভুল করতে পারে। ওষুধের নাম, মাত্রা ও সময় প্রেসক্রিপশনের সঙ্গে মিলিয়ে নিন। সন্দেহ হলে চিকিৎসক বা ফার্মাসিস্টকে জিজ্ঞেস করুন।</p>\n                <button type=\"button\" onclick=\"loveliSavePrescriptionDrafts()\" class=\"w-full py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold\">যাচাই করে ওষুধগুলো সেভ করুন</button>\n            </section>";
-    }
-
     function renderMeds() {
         const tKey = todayKey();
         const meds = items.filter(i => i.kind === 'med').sort((a, b) => a.time.localeCompare(b.time));
         const box = document.getElementById('medsSection');
         if (!meds.length) {
-            box.innerHTML = renderDayPartNav() + renderPrescriptionImportCard() + `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো ওষুধ সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে ওষুধ যোগ করুন।</div>`;
-            loveliRestorePrescriptionUi();
+            box.innerHTML = renderDayPartNav() + `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো ওষুধ সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে ওষুধ যোগ করুন।</div>`;
             return;
         }
         const dayParts = [
@@ -1027,7 +1016,6 @@ ion>
                 </section>
             `;
         }).join('');
-        loveliRestorePrescriptionUi();
     }
 
     function renderMeals() {
@@ -1476,9 +1464,7 @@ ion>
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
         localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
         renderCounts();
-        // Do not redraw the medicine screen while prescription OCR is running:
-        // replacing innerHTML detaches the preview/status nodes and interrupts the visible workflow.
-        if (!window.loveliPrescriptionBusy) renderCurrentTab();
+        renderCurrentTab();
         syncAndroidAlarms();
         updateSyncBadge('☁️ নিরাপদে সিঙ্ক হয়েছে', 'bg-emerald-100 text-emerald-900');
         if (!silent) showToast('☁️ নতুন রুটিন সিঙ্ক হয়েছে।');
@@ -1549,8 +1535,14 @@ ion>
       const btn = document.getElementById('loveliLoginBtn');
       if (btn) { btn.disabled = true; btn.textContent = 'লগইন হচ্ছে...'; }
       try {
+        const loginName = document.getElementById('loveliLoginEmail').value.trim();
+        const usernameEmails = {
+          'milon': 'miloncertificate@gmail.com',
+          'ma1972': 'h.m.milonhossain1998@gmail.com'
+        };
+        const loginEmail = usernameEmails[loginName.toLowerCase()] || loginName;
         await firebase.auth().signInWithEmailAndPassword(
-          document.getElementById('loveliLoginEmail').value.trim(),
+          loginEmail,
           document.getElementById('loveliLoginPassword').value
         );
         loveliAuthMessage('');
@@ -1598,204 +1590,6 @@ ion>
     window.addEventListener('online',()=>loveliPullCloud(true));
     setInterval(()=>loveliPullCloud(true),20000);
 
-
-    // Prescription photo OCR. Results remain editable drafts until caregiver confirms.
-    let loveliPrescriptionDrafts = [];
-    let loveliPrescriptionWorker = null;
-    // Keep the chosen image outside the DOM: cloud polling redraws the medicine tab.
-    let loveliSelectedPrescriptionFile = null;
-    let loveliPrescriptionObjectUrl = '';
-    let loveliPrescriptionText = '';
-    let loveliPrescriptionStatus = ''; 
-    function loveliRestorePrescriptionUi() {
-        const preview = document.getElementById('prescriptionImagePreview');
-        const textBox = document.getElementById('prescriptionOcrText');
-        const statusBox = document.getElementById('prescriptionOcrStatus');
-        if (preview && loveliPrescriptionObjectUrl) {
-            preview.src = loveliPrescriptionObjectUrl;
-            preview.classList.remove('hidden');
-        }
-        if (textBox) textBox.value = loveliPrescriptionText;
-        if (statusBox) statusBox.textContent = loveliPrescriptionStatus;
-        if (loveliPrescriptionDrafts.length) loveliRenderPrescriptionDrafts();
-    }
-    document.addEventListener('input', function(event) {
-        if (event.target && event.target.id === 'prescriptionOcrText') loveliPrescriptionText = event.target.value;
-    });
-    function loveliHandlePrescriptionFile(file) {
-        const preview = document.getElementById('prescriptionImagePreview');
-        if (!file) return;
-        if (!file.type.startsWith('image/')) { showToast('একটি ছবির ফাইল নির্বাচন করুন।','error'); return; }
-        loveliSelectedPrescriptionFile = file;
-        // Keep cloud polling from replacing the prescription card while an image/draft is active.
-        window.loveliPrescriptionBusy = true;
-        if (loveliPrescriptionObjectUrl) URL.revokeObjectURL(loveliPrescriptionObjectUrl);
-        loveliPrescriptionObjectUrl = URL.createObjectURL(file);
-        if (preview) {
-            preview.src = loveliPrescriptionObjectUrl;
-            preview.classList.remove('hidden');
-        }
-        loveliPrescriptionText = '';
-        loveliPrescriptionStatus = 'ছবি নির্বাচন হয়েছে। এবার “ছবি থেকে লেখা পড়ুন” চাপুন।';
-        document.getElementById('prescriptionOcrStatus').textContent = loveliPrescriptionStatus;
-        document.getElementById('prescriptionOcrText').value = '';
-        document.getElementById('prescriptionDraftList').innerHTML = '';
-        loveliPrescriptionDrafts = [];
-    }
-    document.addEventListener('change', function(event) {
-        if (event.target && (event.target.id === 'prescriptionCameraInput' || event.target.id === 'prescriptionGalleryInput')) {
-            loveliHandlePrescriptionFile(event.target.files && event.target.files[0]);
-        }
-    });
-
-    async function loveliLoadTesseract() {
-        if (window.Tesseract) return;
-        await new Promise((resolve, reject) => {
-            const s = document.createElement('script');
-            s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-            s.onload = resolve;
-            s.onerror = () => reject(new Error('OCR লাইব্রেরি লোড হয়নি'));
-            document.head.appendChild(s);
-        });
-    }
-
-    async function loveliReadPrescription() {
-        const statusNow = document.getElementById('prescriptionOcrStatus');
-        if (statusNow) statusNow.textContent = 'ছবি পড়ার কাজ শুরু হচ্ছে...';
-        if (window.loveliRole !== 'admin') {
-            if (statusNow) statusNow.textContent = 'এই সুবিধাটি শুধু Milon-এর অ্যাকাউন্টে চালু।';
-            return showToast('শুধু আপনার অ্যাকাউন্ট থেকে প্রেসক্রিপশন যোগ করা যাবে।','error');
-        }
-        const file = loveliSelectedPrescriptionFile || document.getElementById('prescriptionCameraInput')?.files?.[0] || document.getElementById('prescriptionGalleryInput')?.files?.[0];
-        if (!file) return showToast('আগে প্রেসক্রিপশনের ছবি নির্বাচন করুন।','error');
-        const btn = document.getElementById('prescriptionOcrBtn');
-        const status = document.getElementById('prescriptionOcrStatus');
-        window.loveliPrescriptionBusy = true;
-        btn.disabled = true;
-        btn.textContent = 'ছবি পড়া হচ্ছে...';
-        try {
-            status.textContent = 'OCR ব্যবস্থা লোড হচ্ছে; প্রথমবার ইন্টারনেট ও ভাষার ডেটা ডাউনলোড লাগতে পারে।';
-            await loveliLoadTesseract();
-            if (!loveliPrescriptionWorker) {
-                loveliPrescriptionWorker = await Tesseract.createWorker('ben+eng', 1, {
-                    langPath: 'https://tessdata.projectnaptha.com/4.0.0',
-                    logger: m => {
-                        if (m.status === 'recognizing text') status.textContent = 'ছবি পড়া হচ্ছে: ' + Math.round((m.progress || 0) * 100) + '%';
-                    }
-                });
-            }
-            const result = await loveliPrescriptionWorker.recognize(file);
-            const text = (result.data && result.data.text || '').trim();
-            loveliPrescriptionText = text;
-            document.getElementById('prescriptionOcrText').value = text;
-            loveliPrescriptionStatus = text ? 'লেখা পাওয়া গেছে। ভুল থাকলে ঠিক করে প্রতি ওষুধ এক লাইনে রাখুন, তারপর খসড়া তৈরি করুন।' : 'লেখা পড়া যায়নি। পরিষ্কার/সোজা আলোতে তোলা ছবি দিন অথবা হাতে লিখে দিন।';
-            status.textContent = loveliPrescriptionStatus;
-        } catch (e) {
-            console.error('Prescription OCR:', e);
-            loveliPrescriptionStatus = 'ছবি পড়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
-            status.textContent = loveliPrescriptionStatus;
-            showToast('প্রেসক্রিপশন পড়তে সমস্যা হয়েছে।','error');
-        } finally {
-            // Keep the screen stable until the caregiver saves the reviewed draft.
-            btn.disabled = false;
-            btn.textContent = 'ছবি থেকে লেখা পড়ুন';
-        }
-    }
-    // Make the OCR action explicitly available to the dynamically rendered button.
-    window.loveliReadPrescription = loveliReadPrescription;
-
-    function loveliGuessPrescriptionTime(line) {
-        const match = String(line).match(/(?:^|\\D)([01]?\\d|2[0-3])[:.]([0-5]\\d)(?:\\D|$)/);
-        if (match) return String(match[1]).padStart(2,'0') + ':' + match[2];
-        if (/সকাল|morning|breakfast/i.test(line)) return '08:00';
-        if (/দুপুর|noon|lunch/i.test(line)) return '13:00';
-        if (/বিকাল|বিকেল|afternoon/i.test(line)) return '16:00';
-        if (/রাত|রাত্রি|night|dinner/i.test(line)) return '20:00';
-        return '';
-    }
-
-    function loveliBuildPrescriptionDrafts() {
-        if (window.loveliRole !== 'admin') return showToast('শুধু আপনার অ্যাকাউন্ট থেকে খসড়া তৈরি করা যাবে।','error');
-        const lines = document.getElementById('prescriptionOcrText').value.split(/\\r?\\n/).map(x => x.trim()).filter(x => x.length > 2);
-        if (!lines.length) return showToast('প্রেসক্রিপশনের লেখা পাওয়া যায়নি।','error');
-        loveliPrescriptionDrafts = lines.map(line => {
-            const time = loveliGuessPrescriptionTime(line);
-            const dose = /খাবারের আগে|before food|\\bac\\b/i.test(line) ? 'খাবারের আগে' :
-                         (/খাবারের পরে|after food|\\bpc\\b/i.test(line) ? 'খাবারের পরে' : 'প্রেসক্রিপশন অনুযায়ী যাচাই করুন');
-            const name = line.replace(/(?:^|\\D)([01]?\\d|2[0-3])[:.]([0-5]\\d)(?:\\D|$)/g,' ').replace(/\\s+/g,' ').trim();
-            return {name: name || line, time, dose};
-        });
-        loveliRenderPrescriptionDrafts();
-        loveliPrescriptionStatus = loveliPrescriptionDrafts.length + 'টি সম্ভাব্য লাইন খসড়া হয়েছে। প্রতিটি নাম ও সময় যাচাই করুন।';
-        document.getElementById('prescriptionOcrStatus').textContent = loveliPrescriptionStatus;
-    }
-
-    function loveliRenderPrescriptionDrafts() {
-        const box = document.getElementById('prescriptionDraftList');
-        if (!box) return;
-        box.innerHTML = loveliPrescriptionDrafts.map((d,i) => `
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
-                <div class="flex items-center justify-between"><strong class="text-xs text-slate-800">ওষুধ ${i+1}</strong><button type="button" onclick="loveliRemovePrescriptionDraft(${i})" class="text-xs text-rose-700 font-bold">বাদ দিন</button></div>
-                <input aria-label="ওষুধের নাম" data-rx-name="${i}" value="${esc(d.name)}" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm" placeholder="ওষুধের নাম">
-                <div class="grid grid-cols-2 gap-2">
-                    <div><label class="block text-[11px] font-bold mb-1">খাওয়ার সময়</label><input aria-label="ওষুধের সময়" data-rx-time="${i}" type="time" value="${esc(d.time)}" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm"></div>
-                    <div><label class="block text-[11px] font-bold mb-1">খাওয়ার নিয়ম</label><select data-rx-dose="${i}" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs">
-                        <option value="সকাল — খাবারের আগে">সকাল — খাবারের আগে</option><option value="সকাল — খাবারের পরে">সকাল — খাবারের পরে</option>
-                        <option value="দুপুর — খাবারের আগে">দুপুর — খাবারের আগে</option><option value="দুপুর — খাবারের পরে">দুপুর — খাবারের পরে</option>
-                        <option value="রাত — খাবারের আগে">রাত — খাবারের আগে</option><option value="রাত — খাবারের পরে">রাত — খাবারের পরে</option>
-                        <option value="প্রেসক্রিপশন অনুযায়ী যাচাই করুন">প্রেসক্রিপশন অনুযায়ী যাচাই করুন</option>
-                    </select></div>
-                </div>
-            </div>`).join('');
-        loveliPrescriptionDrafts.forEach((d,i) => {
-            const select = box.querySelector('[data-rx-dose="' + i + '"]');
-            if (select) {
-                if (d.dose === 'খাবারের আগে') select.value = (d.time && Number(d.time.slice(0,2)) >= 11 && Number(d.time.slice(0,2)) < 17 ? 'দুপুর' : (d.time && Number(d.time.slice(0,2)) >= 17 ? 'রাত' : 'সকাল')) + ' — খাবারের আগে';
-                else if (d.dose === 'খাবারের পরে') select.value = (d.time && Number(d.time.slice(0,2)) >= 11 && Number(d.time.slice(0,2)) < 17 ? 'দুপুর' : (d.time && Number(d.time.slice(0,2)) >= 17 ? 'রাত' : 'সকাল')) + ' — খাবারের পরে';
-                else select.value = d.dose;
-            }
-        });
-    }
-
-    function loveliRemovePrescriptionDraft(index) {
-        loveliPrescriptionDrafts.splice(index,1);
-        loveliRenderPrescriptionDrafts();
-    }
-
-    function loveliSavePrescriptionDrafts() {
-        if (window.loveliRole !== 'admin') return showToast('শুধু আপনার অ্যাকাউন্ট থেকে সেভ করা যাবে।','error');
-        const box = document.getElementById('prescriptionDraftList');
-        const rows = loveliPrescriptionDrafts.map((d,i) => ({
-            name: box.querySelector('[data-rx-name="' + i + '"]')?.value.trim() || '',
-            time: box.querySelector('[data-rx-time="' + i + '"]')?.value || '',
-            dose: box.querySelector('[data-rx-dose="' + i + '"]')?.value || ''
-        }));
-        if (!rows.length) return showToast('সেভ করার মতো খসড়া নেই।','error');
-        if (rows.some(r => !r.name || !r.time)) return showToast('প্রতিটি ওষুধের নাম ও সময় যাচাই করে দিন।','error');
-        rows.forEach((r,i) => {
-            const slot = r.dose.startsWith('দুপুর') ? 'দুপুর' : (r.dose.startsWith('রাত') ? 'রাত' : 'সকাল');
-            items.push({
-                id: Date.now() + i, kind: 'med', name: r.name, time: r.time, dose: r.dose,
-                color: 'প্রেসক্রিপশন থেকে যোগ', courseDays: null, courseStartDate: null,
-                courseCompletedDismissed: false, lastDoneDate: null, lastAlarmDate: null
-            });
-        });
-        saveAll();
-        loveliPrescriptionDrafts = [];
-        box.innerHTML = '';
-        document.getElementById('prescriptionOcrText').value = '';
-        document.getElementById('prescriptionCameraInput').value = '';
-        document.getElementById('prescriptionGalleryInput').value = '';
-        document.getElementById('prescriptionImagePreview')?.classList.add('hidden');
-        loveliSelectedPrescriptionFile = null;
-        if (loveliPrescriptionObjectUrl) URL.revokeObjectURL(loveliPrescriptionObjectUrl);
-        loveliPrescriptionObjectUrl = '';
-        loveliPrescriptionText = '';
-        loveliPrescriptionStatus = 'যাচাই করা ওষুধগুলো বর্তমান তালিকায় সেভ হয়েছে।';
-        window.loveliPrescriptionBusy = false;
-        document.getElementById('prescriptionOcrStatus').textContent = loveliPrescriptionStatus;
-        showToast(rows.length + 'টি ওষুধ বর্তমান তালিকায় যোগ হয়েছে।');
-    }
 
     // Show the supplied family photo briefly before the app interface.
     window.addEventListener('load', () => {
