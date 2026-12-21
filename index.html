@@ -81,7 +81,11 @@
     .bottom-menu { position:fixed; z-index:1000; left:50%; bottom:calc(76px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(calc(100% - 32px),440px); background:white; border:1px solid #e2e8f0; border-radius:20px; padding:12px; box-shadow:0 12px 35px rgba(15,23,42,.18); }
     #bottomQuickMenu.hidden { display:none !important; }
     #bottomQuickMenu:not(.hidden) { display:block !important; }
-    .bottom-menu button { padding:12px 8px; border-radius:12px; background:#f8fafc; color:#0f172a; font-size:13px; font-weight:700; }
+    .bottom-menu .menu-settings-list { display:flex; flex-direction:column; gap:0; }
+    .bottom-menu .menu-setting-row { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:52px; padding:10px 8px; background:transparent; color:#0f172a; text-align:left; font-size:14px; font-weight:600; border:0; border-bottom:1px solid #e2e8f0; border-radius:0; }
+    .bottom-menu .menu-setting-row:last-child { border-bottom:0; }
+    .bottom-menu .menu-setting-arrow { color:#94a3b8; font-size:22px; line-height:1; }
+    .bottom-menu .menu-font-row select { max-width:58%; border:0; background:transparent; color:#475569; text-align:right; font-size:13px; padding:6px 2px; outline:none; }
     main.home-view { padding-bottom:1rem !important; }
     main.home-view #caregiverPanel, main.home-view #pwaUpdateBanner, main.home-view #toast, main.home-view #medsSection, main.home-view #mealsSection, main.home-view #exercisesSection, main.home-view #historySection { display:none !important; }
 </style>
@@ -328,13 +332,13 @@ ion>
 
 
     <div id="bottomQuickMenu" class="bottom-menu hidden" role="menu" aria-label="সেটিংস" aria-hidden="true">
-        <div class="space-y-2">
-            <button onclick="setTab('history'); closeBottomMenu()" class="w-full flex items-center justify-between text-left border border-slate-200 bg-white rounded-xl px-4 py-3">
-                <span>📜 ইতিহাস</span><span class="text-slate-400">›</span>
+        <div class="menu-settings-list">
+            <button type="button" role="menuitem" onclick="setTab('history'); closeBottomMenu()" class="menu-setting-row">
+                <span class="menu-setting-label">📜 ইতিহাস</span><span class="menu-setting-arrow">›</span>
             </button>
-            <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
-                <label for="fontSelect" class="block text-sm font-bold text-slate-800">🔤 ফন্ট নির্বাচন</label>
-                <select id="fontSelect" onchange="applyFont(this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-3 text-sm font-bold">
+            <div class="menu-setting-row menu-font-row">
+                <label for="fontSelect" class="menu-setting-label">🔤 ফন্ট নির্বাচন</label>
+                <select id="fontSelect" aria-label="ফন্ট নির্বাচন" onchange="applyFont(this.value)">
                     <option value="'Tiro Bangla', serif">ক্লাসিক</option>
                     <option value="'Atma', 'Hind Siliguri', cursive">আনন্দময় হাতে লেখা</option>
                     <option value="'Galada', 'Hind Siliguri', cursive">হাতে লেখার স্টাইল</option>
