@@ -69,7 +69,8 @@
 
 <style>
 #lovelySplash{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:99999;display:block;overflow:hidden;background:linear-gradient(180deg,#263b45 0%,#64747a 48%,#d1d5d6 100%);opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
-#lovelySplash img{position:absolute;z-index:1;top:0;left:0;display:block;width:100%;height:42vh;height:42dvh;max-width:none;object-fit:cover;object-position:center top;transform:none;clip-path:none}
+#lovelySplash{display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(145deg,#064e3b 0%,#0f766e 55%,#134e4a 100%)}
+#lovelySplash .splash-takbir{position:relative;z-index:1;color:#fff;text-align:center;font-family:'Noto Sans Bengali','Hind Siliguri',sans-serif;font-size:clamp(42px,12vw,76px);font-weight:800;line-height:1.35;text-shadow:0 4px 18px rgba(0,0,0,.22)}
 #lovelySplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 </style>
 
@@ -116,7 +117,7 @@
  <button id="loveliLogoutBtn" style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700">লগআউট</button>
 </div>
 
-<div id="lovelySplash" aria-label="লাভলী বেগম হেলথ"><img src="./splash-photo.jpg" alt="লাভলী বেগম ও শিশু"></div>
+<div id="lovelySplash" aria-label="আল্লাহু আকবার"><div class="splash-takbir">আল্লাহু আকবার</div></div>
 <div class="app-shell">
     <!-- Header -->
     <header class="hero-header px-5 pt-5 pb-6 text-white">
@@ -312,6 +313,36 @@ ion>
 
     </main>
 
+    <section id="calendarPage" class="hidden fixed inset-0 z-[99990] bg-slate-50 overflow-y-auto px-4 pt-5 pb-28" aria-label="ক্যালেন্ডার">
+        <div class="mx-auto w-full max-w-5xl space-y-4">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-lg font-extrabold text-slate-900">📅 ক্যালেন্ডার</h1>
+                    <p class="text-xs text-slate-500">ইংরেজি, বাংলা ও হিজরি তারিখ</p>
+                </div>
+                <button onclick="closeCalendarPage()" class="rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm font-bold text-slate-700">বন্ধ করুন</button>
+            </div>
+            <div class="card-box rounded-2xl p-3">
+                <div class="flex items-center justify-between gap-3 mb-3">
+                    <button onclick="changeCalendarMonth(-1)" aria-label="আগের মাস" class="w-10 h-10 rounded-xl bg-slate-100 text-xl font-bold">‹</button>
+                    <div class="text-center">
+                        <div id="calendarMonthTitle" class="font-extrabold text-teal-900"></div>
+                        <div class="text-xs text-slate-500">আজকের তারিখ তিন ক্যালেন্ডার অনুযায়ী</div>
+                    </div>
+                    <button onclick="changeCalendarMonth(1)" aria-label="পরের মাস" class="w-10 h-10 rounded-xl bg-slate-100 text-xl font-bold">›</button>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-xs font-bold text-slate-500 mb-1">
+                    <div>রবি</div><div>সোম</div><div>মঙ্গল</div><div>বুধ</div><div>বৃহঃ</div><div>শুক্র</div><div>শনি</div>
+                </div>
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
+                <div class="mt-3 rounded-xl bg-teal-50 p-3 text-sm text-teal-950">
+                    <div class="font-bold mb-1">আজ</div>
+                    <div id="calendarTodayDetails" class="space-y-1"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section id="historyPage" class="hidden fixed inset-0 z-[99990] bg-slate-50 overflow-y-auto px-4 pt-5 pb-28" aria-label="ইতিহাস পেজ">
         <div class="mx-auto w-full max-w-5xl space-y-4">
             <div class="flex items-center justify-between gap-3">
@@ -336,6 +367,9 @@ ion>
 
     <div id="bottomQuickMenu" class="bottom-menu hidden" role="menu" aria-label="সেটিংস" aria-hidden="true">
         <div class="menu-settings-list">
+            <button type="button" role="menuitem" onclick="openCalendarPage()" class="menu-setting-row">
+                <span class="menu-setting-icon" aria-hidden="true">📅</span><span class="menu-setting-label">ক্যালেন্ডার</span>
+            </button>
             <button type="button" role="menuitem" onclick="openHistoryPage()" class="menu-setting-row">
                 <span class="menu-setting-icon" aria-hidden="true">📋</span><span class="menu-setting-label">ইতিহাস</span>
             </button>
@@ -674,6 +708,86 @@ ion>
     }
 
     const tabNavigationStack = [];
+    let calendarReturnState = null;
+    let calendarMonthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
+    function calendarDateParts(date, calendar, options) {
+        try {
+            const fmt = new Intl.DateTimeFormat('bn-BD-u-ca-' + calendar, options);
+            return fmt.format(date);
+        } catch (e) {
+            return new Intl.DateTimeFormat('bn-BD', options).format(date);
+        }
+    }
+    function renderCalendar() {
+        const title = document.getElementById('calendarMonthTitle');
+        const grid = document.getElementById('calendarGrid');
+        if (!title || !grid) return;
+        title.textContent = new Intl.DateTimeFormat('bn-BD', {month:'long', year:'numeric'}).format(calendarMonthCursor);
+        const year = calendarMonthCursor.getFullYear();
+        const month = calendarMonthCursor.getMonth();
+        const firstDay = new Date(year, month, 1).getDay();
+        const days = new Date(year, month + 1, 0).getDate();
+        const todayKey = new Date().toDateString();
+        let cells = '';
+        for (let i = 0; i < firstDay; i++) cells += '<div class="min-h-[76px]"></div>';
+        for (let day = 1; day <= days; day++) {
+            const date = new Date(year, month, day);
+            const today = date.toDateString() === todayKey;
+            const en = new Intl.DateTimeFormat('en-US', {day:'numeric'}).format(date);
+            const bn = calendarDateParts(date, 'beng', {day:'numeric'});
+            const hi = calendarDateParts(date, 'islamic-umalqura', {day:'numeric'});
+            cells += `<div class="min-h-[76px] rounded-lg border ${today ? 'border-teal-600 bg-teal-50 ring-1 ring-teal-500' : 'border-slate-100 bg-white'} p-1 text-center">
+                <div class="text-sm font-extrabold text-slate-900">${enToBn(en)}</div>
+                <div class="text-[11px] font-bold text-emerald-700">${bn}</div>
+                <div class="text-[11px] text-slate-500">${hi}</div>
+            </div>`;
+        }
+        grid.innerHTML = cells;
+        const now = new Date();
+        const today = document.getElementById('calendarTodayDetails');
+        if (today) today.innerHTML = `
+            <div>ইংরেজি: <b>${new Intl.DateTimeFormat('bn-BD',{day:'numeric',month:'long',year:'numeric'}).format(now)}</b></div>
+            <div>বাংলা: <b>${calendarDateParts(now,'beng',{day:'numeric',month:'long',year:'numeric'})}</b></div>
+            <div>হিজরি: <b>${calendarDateParts(now,'islamic-umalqura',{day:'numeric',month:'long',year:'numeric'})}</b></div>`;
+    }
+    function changeCalendarMonth(offset) {
+        calendarMonthCursor = new Date(calendarMonthCursor.getFullYear(), calendarMonthCursor.getMonth() + offset, 1);
+        renderCalendar();
+    }
+    function openCalendarPage() {
+        const main = document.querySelector('main');
+        calendarReturnState = {home: !!main?.classList.contains('home-view'), tab: currentTab || 'meds'};
+        closeBottomMenu();
+        main?.classList.add('hidden');
+        document.getElementById('homeUpcomingPanel')?.classList.add('hidden');
+        document.getElementById('historyPage')?.classList.add('hidden');
+        document.getElementById('calendarPage')?.classList.remove('hidden');
+        calendarMonthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+        renderCalendar();
+        window.scrollTo({top:0, behavior:'instant'});
+    }
+    function closeCalendarPage() {
+        const page = document.getElementById('calendarPage');
+        if (!page || page.classList.contains('hidden')) return false;
+        page.classList.add('hidden');
+        const main = document.querySelector('main');
+        main?.classList.remove('hidden');
+        if (calendarReturnState?.home) {
+            main?.classList.add('home-view');
+            document.getElementById('homeUpcomingPanel')?.classList.remove('hidden');
+            renderHomeUpcoming();
+        } else if (calendarReturnState?.tab) {
+            main?.classList.remove('home-view');
+            currentTab = calendarReturnState.tab;
+            ['meds','meals','exercises','history'].forEach(k => document.getElementById(`${k}Section`)?.classList.toggle('hidden', k !== currentTab));
+            updateCaregiverFormVisibility();
+            renderCurrentTab();
+        }
+        calendarReturnState = null;
+        window.scrollTo({top:0, behavior:'instant'});
+        return true;
+    }
     function toggleBottomMenu() {
         const menu = document.getElementById('bottomQuickMenu');
         if (!menu) return;
@@ -742,7 +856,7 @@ ion>
     }
     function navigateBack() {
         closeBottomMenu();
-        if (closeHistoryPage()) return;
+        if (closeCalendarPage()) return;\n        if (closeHistoryPage()) return;
         const main = document.querySelector('main');
         if (main?.classList.contains('home-view')) {
             setTab(currentTab || 'meds');
