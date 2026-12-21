@@ -92,6 +92,7 @@
     #historyList th { white-space:nowrap; }
     main.home-view { padding-bottom:1rem !important; }
     main.home-view #caregiverPanel, main.home-view #pwaUpdateBanner, main.home-view #toast, main.home-view #medsSection, main.home-view #mealsSection, main.home-view #exercisesSection, main.home-view #historySection { display:none !important; }
+    #historyPage:not(.hidden) { display:block !important; }
 </style>
 
 </head>
@@ -308,15 +309,20 @@ ion>
         <!-- EXERCISES TAB -->
         <div id="exercisesSection" class="hidden space-y-3"></div>
 
-        <!-- HISTORY TAB -->
-        <div id="historySection" class="hidden space-y-3">
-            <div class="flex items-center justify-between px-1">
-                <h2 class="text-sm font-bold text-slate-900">দিনভিত্তিক ওষুধ ও ব্যায়ামের হিস্ট্রি</h2>
-                <button onclick="clearHistory()" class="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-xl">মুছুন</button>
+    </main>
+
+    <section id="historyPage" class="hidden fixed inset-0 z-[99990] bg-slate-50 overflow-y-auto px-4 pt-5 pb-28" aria-label="ইতিহাস পেজ">
+        <div class="mx-auto w-full max-w-5xl space-y-4">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-lg font-extrabold text-slate-900">ইতিহাস</h1>
+                    <p class="text-xs text-slate-500">ওষুধ, খাবার ও ব্যায়ামের সম্পন্ন রেকর্ড</p>
+                </div>
+                <button onclick="clearHistory()" class="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl">মুছুন</button>
             </div>
             <div id="historyList" class="space-y-3"></div>
         </div>
-    </main>
+    </section>
 
     <section id="homeUpcomingPanel" class="hidden px-4 pt-0 pb-28 space-y-3" aria-live="polite">
         <div class="flex items-center justify-between px-1">
@@ -329,7 +335,7 @@ ion>
 
     <div id="bottomQuickMenu" class="bottom-menu hidden" role="menu" aria-label="সেটিংস" aria-hidden="true">
         <div class="menu-settings-list">
-            <button type="button" role="menuitem" onclick="setTab('history'); closeBottomMenu()" class="menu-setting-row">
+            <button type="button" role="menuitem" onclick="openHistoryPage()" class="menu-setting-row">
                 <span class="menu-setting-label">ইতিহাস</span>
             </button>
             <button type="button" role="menuitem" onclick="testVoice()" class="menu-setting-row">
@@ -659,8 +665,46 @@ ion>
         renderHomeUpcoming();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    let historyReturnState = null;
+    function openHistoryPage() {
+        const main = document.querySelector('main');
+        historyReturnState = {
+            home: !!main?.classList.contains('home-view'),
+            tab: currentTab || 'meds'
+        };
+        closeBottomMenu();
+        main?.classList.add('hidden');
+        document.getElementById('homeUpcomingPanel')?.classList.add('hidden');
+        document.getElementById('historyPage')?.classList.remove('hidden');
+        renderHistory();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    function closeHistoryPage() {
+        const page = document.getElementById('historyPage');
+        if (!page || page.classList.contains('hidden')) return false;
+        page.classList.add('hidden');
+        const main = document.querySelector('main');
+        main?.classList.remove('hidden');
+        if (historyReturnState?.home) {
+            main?.classList.add('home-view');
+            document.getElementById('homeUpcomingPanel')?.classList.remove('hidden');
+            renderHomeUpcoming();
+        } else if (historyReturnState?.tab) {
+            main?.classList.remove('home-view');
+            currentTab = historyReturnState.tab;
+            ['meds', 'meals', 'exercises', 'history'].forEach(k => {
+                document.getElementById(`${k}Section`)?.classList.toggle('hidden', k !== currentTab);
+            });
+            updateCaregiverFormVisibility();
+            renderCurrentTab();
+        }
+        historyReturnState = null;
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        return true;
+    }
     function navigateBack() {
         closeBottomMenu();
+        if (closeHistoryPage()) return;
         const main = document.querySelector('main');
         if (main?.classList.contains('home-view')) {
             setTab(currentTab || 'meds');
@@ -686,6 +730,10 @@ ion>
     }
 
     function setTab(t) {
+        if (t === 'history') {
+            openHistoryPage();
+            return;
+        }
         const main = document.querySelector('main');
         const wasHome = main?.classList.contains('home-view');
         if (t !== currentTab && !wasHome) tabNavigationStack.push(currentTab);
