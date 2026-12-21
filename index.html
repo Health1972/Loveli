@@ -468,16 +468,18 @@ ion>
     let lastClockText = '';
     function updateClock() {
         const now = new Date();
-        const timeText = now.toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        const englishDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(now);
         const banglaDate = new Intl.DateTimeFormat('bn-BD-u-ca-beng', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
         const arabicDate = new Intl.DateTimeFormat('bn-BD-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
-        const text = timeText + '\\nবাংলা তারিখ: ' + banglaDate + '\\nআরবি তারিখ: ' + arabicDate;
+        const weekday = new Intl.DateTimeFormat('bn-BD', { weekday: 'long' }).format(now);
+        const time = new Intl.DateTimeFormat('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(now);
+        const text = [englishDate, banglaDate, arabicDate, weekday, time].join('|');
         if (text !== lastClockText) {
             lastClockText = text;
             const clock = document.getElementById('liveClock');
             if (clock) {
-                clock.textContent = text;
-                clock.style.whiteSpace = 'pre-line';
+                clock.innerHTML = '<span style="display:flex;align-items:center;justify-content:flex-start;gap:7px;white-space:nowrap;font-size:10px;line-height:1.5"><span>' + englishDate + '</span><span>•</span><span>' + banglaDate + '</span><span>•</span><span>' + arabicDate + '</span></span><span style="display:block;font-size:11px;line-height:1.5;margin-top:2px">' + weekday + ' · ' + time + '</span>';
+                clock.style.whiteSpace = 'normal';
             }
         }
     }
