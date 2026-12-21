@@ -479,12 +479,25 @@ ion>
         });
     }
     function speakBn(text) {
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(text);
-            u.lang = 'bn-BD';
-            u.rate = 0.9;
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const chooseVoice = () => {
+            const voices = window.speechSynthesis.getVoices();
+            const bnVoice = voices.find(v => /^bn(-|_)/i.test(v.lang)) ||
+                voices.find(v => /bangla|bengali/i.test(v.name));
+            if (bnVoice) u.voice = bnVoice;
+            u.lang = bnVoice?.lang || 'bn-BD';
+            u.rate = 0.88;
             window.speechSynthesis.speak(u);
+        };
+        if (window.speechSynthesis.getVoices().length) chooseVoice();
+        else {
+            window.speechSynthesis.addEventListener('voiceschanged', chooseVoice, { once: true });
+            setTimeout(() => {
+                if (u.voice || u.lang !== 'bn-BD') return;
+                chooseVoice();
+            }, 900);
         }
     }
     function testVoice() {
@@ -492,18 +505,41 @@ ion>
         setTimeout(() => speakBn('আপনার ওষুধ ও ব্যায়ামের ভয়েস ঠিকমতো কাজ করছে।'), 650);
         showToast('🔊 ভয়েস টেস্ট চলছে...');
     }
-    function requestNotif() {
-        if ('Notification' in window) {
-            Notification.requestPermission().then(p => {
-                if (p === 'granted') {
-                    document.getElementById('notifBtn').textContent = '✅ চালু';
-                    showToast('✅ নোটিফিকেশন অনুমতি দেওয়া হয়েছে।');
-                } else {
-                    showToast('⚠️ ব্রাউজার সেটিংস থেকে নোটিফিকেশন চালু করুন।', 'error');
-                }
-            });
+    function syncNotifPermission() {
+        const btn = document.getElementById('notifBtn');
+        if (!btn || !('Notification' in window)) return;
+        if (Notification.permission === 'granted') {
+            btn.textContent = '✅ অনুমতি চালু';
+            btn.disabled = true;
+            btn.classList.add('opacity-70');
+        } else if (Notification.permission === 'denied') {
+            btn.textContent = '⚙️ সেটিংসে চালু করুন';
+            btn.disabled = true;
+            btn.title = 'ফোনের সাইট সেটিংস থেকে নোটিফিকেশন অনুমতি দিন';
         }
     }
+    function requestNotif() {
+        if (!('Notification' in window)) {
+            showToast('এই ব্রাউজারে নোটিফিকেশন সমর্থিত নয়।', 'error');
+            return;
+        }
+        if (Notification.permission === 'granted') {
+            syncNotifPermission();
+            showToast('✅ অনুমতি আগে থেকেই চালু আছে।');
+            return;
+        }
+        if (Notification.permission === 'denied') {
+            syncNotifPermission();
+            showToast('⚙️ ফোনের ব্রাউজার সেটিংস থেকে একবার অনুমতি চালু করুন।', 'error');
+            return;
+        }
+        Notification.requestPermission().then(() => {
+            syncNotifPermission();
+            if (Notification.permission === 'granted') showToast('✅ নোটিফিকেশন অনুমতি সংরক্ষিত হয়েছে।');
+            else showToast('⚠️ অনুমতি দেওয়া হয়নি।', 'error');
+        });
+    }
+    syncNotifPermission();
 
     function saveAll() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -1082,13 +1118,12 @@ ion>
         document.getElementById('alarmOverlay').classList.add('flex');
 
         const say = () => {
-            playChime();
             const msg = it.kind === 'med'
-                ? `৩০ মিনিটের মধ্যে আপনার ${it.name} খাওয়ার সময় হবে। ${it.dose || ''}`
+                ? `এখন আপনার ${it.name} ওষুধ খাওয়ার সময়। ${it.dose || ''}`
                 : (it.kind === 'meal'
-                    ? `১০ মিনিটের মধ্যে আপনার ${it.name} খাওয়ার সময় হবে। ${it.note || ''}`
-                    : `১০ মিনিটের মধ্যে আপনার ${it.name} ব্যায়ামের সময় হবে।`);
-            setTimeout(() => speakBn(msg), 650);
+                    ? `এখন ${it.name} খাবার খাওয়ার সময়। ${it.note || ''}`
+                    : `এখন ${it.name} ব্যায়াম করার সময়।`);
+            speakBn(msg);
         };
         say();
         if (alarmTimer) clearInterval(alarmTimer);
