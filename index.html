@@ -263,6 +263,7 @@ ion>
                         <label class="block text-[11px] text-slate-600 font-bold mb-1">ওষুধ খাওয়ার বিরতি</label>
                         <select id="medWeeklyInput" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold focus:outline-none focus:border-teal-600">
                             <option value="daily">প্রতিদিন</option>
+                            <option value="alternate">একদিন পরপর</option>
                             <option value="weekly">সপ্তাহে ১ দিন</option>
                         </select>
                     </div>
@@ -1078,7 +1079,9 @@ ion>
         const color = document.getElementById('medColorInput').value.trim();
         const courseDaysRaw = document.getElementById('medCourseDaysInput')?.value.trim();
         const courseDays = courseDaysRaw ? Math.max(1, parseInt(courseDaysRaw, 10) || 0) : null;
-        const weekly = document.getElementById('medWeeklyInput')?.value === 'weekly';
+        const frequency = document.getElementById('medWeeklyInput')?.value || 'daily';
+        const weekly = frequency === 'weekly';
+        const intervalDays = frequency === 'alternate' ? 2 : (weekly ? 7 : null);
         const weeklyDayOfWeek = weekly ? Number(document.getElementById('medWeeklyDayInput')?.value ?? 0) : null;
         if (!name || !time) return showToast('⚠️ ওষুধের নাম ও সময় দিন।', 'error');
 
@@ -1090,8 +1093,8 @@ ion>
             dose,
             color,
             courseDays,
-            weeklyIntervalDays: weekly ? 7 : null,
-            weeklyStartDate: weekly ? todayKey() : null,
+            weeklyIntervalDays: intervalDays,
+            weeklyStartDate: intervalDays ? todayKey() : null,
             weeklyDayOfWeek,
             courseStartDate: courseDays ? todayKey() : null,
             courseCompletedDismissed: false,
