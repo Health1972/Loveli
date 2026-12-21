@@ -107,9 +107,13 @@ object AlarmScheduler {
             val doneToday = item.optString("lastDoneDate", "") == today
             val alarmedToday = item.optString("lastAlarmDate", "") == today
             val courseExpired = item.optBoolean("courseCompletedDismissed", false)
-            if (doneToday || alarmedToday || courseExpired) {
+            if (courseExpired) {
                 manager.cancel(pi)
                 continue
+            }
+            if ((doneToday || alarmedToday) && due.timeInMillis > now.timeInMillis &&
+                alarm.timeInMillis > now.timeInMillis) {
+                alarm.add(Calendar.DAY_OF_YEAR, 1)
             }
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
