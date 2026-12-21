@@ -786,6 +786,7 @@ ion>
                 <div class="text-[11px] text-slate-500">${hi}</div>
             </div>`;
         }
+        for (let i = firstDay + days; i < 42; i++) cells += '<div class="min-h-[76px]"></div>';
         grid.innerHTML = cells;
         const now = new Date();
         const today = document.getElementById('calendarTodayDetails');
