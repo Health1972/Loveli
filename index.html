@@ -855,12 +855,17 @@ ion>
         return true;
     }
     function navigateBack() {
-        closeBottomMenu();
-        if (closeCalendarPage()) return;\n        if (closeHistoryPage()) return;
+        const menu = document.getElementById('bottomQuickMenu');
+        if (menu && !menu.classList.contains('hidden')) {
+            closeBottomMenu();
+            return true;
+        }
+        if (closeCalendarPage()) return true;
+        if (closeHistoryPage()) return true;
         const main = document.querySelector('main');
         if (main?.classList.contains('home-view')) {
             setTab(currentTab || 'meds');
-            return;
+            return true;
         }
         if (tabNavigationStack.length) {
             const previous = tabNavigationStack.pop();
@@ -874,11 +879,13 @@ ion>
             });
             updateCaregiverFormVisibility();
             renderCurrentTab();
-        } else if (currentTab !== 'meds') {
-            goHome();
-        } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return true;
         }
+        if (currentTab !== 'meds') {
+            goHome();
+            return true;
+        }
+        return false;
     }
 
     function setTab(t) {
