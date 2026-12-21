@@ -1,0 +1,99 @@
+package com.health1972.loveli
+
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Calendar
+
+object AlarmScheduler {
+    private const val PREFS = "loveli_native_alarm_prefs"
+    private const val ITEMS = "items_json"
+    private const val CHANNEL = "loveli_care_alarm"
+
+    fun createChannel(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(CHANNEL, "লাভলী হেলথ রিমাইন্ডার",
+                NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "ওষুধ, খাবার ও ব্যায়ামের বাংলা অ্যালার্ম"
+                enableVibration(true)
+            }
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
+    }
+
+    fun saveAndSchedule(context: Context, items: JSONArray) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(ITEMS, items.toString()).apply()
+        scheduleAll(context, items)
+    }
+
+    fun rescheduleSaved(context: Context) {
+        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(ITEMS, "[]") ?: "[]"
+        try { scheduleAll(context, JSONArray(raw)) } catch (_: Exception) { }
+    }
+
+    private fun scheduleAll(context: Context, items: JSONArray) {
+        val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        for (i in 0 until items.length()) {
+            val item = items.optJSONObject(i) ?: continue
+            val id = item.optLong("id", 0L)
+            if (id == 0L) continue
+            val intent = Intent(context, AlarmReceiver::class.java).apply {
+                putExtra("itemId", id)
+                putExtra("kind", item.optString("kind", "med"))
+                putExtra("name", item.optString("name", ""))
+                putExtra("time", item.optString("time", ""))
+                putExtra("detail", when (item.optString("kind")) {
+                    "med" -> item.optString("dose", "")
+                    "meal" -> item.optString("note", "")
+                    else -> item.optString("duration", "")
+                })
+            }
+            val pi = PendingIntent.getBroadcast(context, requestCode(id), intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            val time = item.optString("time", "")
+            val parts = time.split(":")
+            if (parts.size != 2) { manager.cancel(pi); continue }
+            val hour = parts[0].toIntOrNull() ?: continue
+            val minute = parts[1].toIntOrNull() ?: continue
+            val now = Calendar.getInstance()
+            val alarm = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, hour)
+                set(Calendar.MINUTE, minute)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+                add(Calendar.MINUTE, -30)
+                if (timeInMillis <= now.timeInMillis) add(Calendar.DAY_OF_YEAR, 1)
+            }
+            val doneToday = item.optString("lastDoneDate", "") == dateKey(now)
+            val courseExpired = item.optBoolean("courseCompletedDismissed", false)
+            if (doneToday || courseExpired) {
+                manager.cancel(pi)
+                continue
+            }
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, alarm.timeInMillis, pi)
+                } else {
+                    manager.setExact(AlarmManager.RTC_WAKEUP, alarm.timeInMillis, pi)
+                }
+            } catch (_: SecurityException) {
+                manager.set(AlarmManager.RTC_WAKEUP, alarm.timeInMillis, pi)
+            }
+        }
+    }
+
+    fun requestCode(id: Long): Int = (id xor (id ushr 32)).toInt() and 0x7fffffff
+
+    fun dateKey(calendar: Calendar): String = String.format(
+        "%04d-%02d-%02d", calendar.get(Calendar.YEAR),
+        calendar.get(Calendar.MONTH) + 1, calendar.get(Calendar.DAY_OF_MONTH))
+
+    fun channelId() = CHANNEL
+}
