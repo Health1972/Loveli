@@ -155,7 +155,7 @@
   <p id="loveliAuthError" style="font-size:12px;color:#be123c;margin:12px 0 0"></p>
  </div>
 </div>
-<div id="loveliAccountBar" style="display:none;position:fixed;right:10px;top:10px;z-index:90;display:flex;align-items:center;gap:6px">
+<div id="loveliAccountBar" style="display:none!important;position:fixed;right:10px;top:10px;z-index:90;align-items:center;gap:6px">
  <span id="loveliDisplayName" style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;color:#115e59"></span>
  <button id="loveliLogoutBtn" style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700">লগআউট</button>
 </div>
@@ -169,7 +169,7 @@
                 <h1 class="text-xl font-bold leading-tight">লাভলী বেগম হেলথ</h1>
                 <button type="button" id="liveClock" onclick="openCalendarPage()" aria-label="ক্যালেন্ডার খুলুন" class="block w-full text-left text-xs text-teal-100 mt-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg">লোড হচ্ছে...</button>
             </div>
-            <div id="prayerCountdown" class="shrink-0 text-right text-[11px] leading-tight text-white bg-white/15 border border-white/20 rounded-xl px-2.5 py-2" aria-live="off">
+            <div id="prayerCountdown" class="shrink-0 w-[164px] min-w-[164px] text-center text-[11px] leading-tight text-white bg-white/15 border border-white/20 rounded-xl px-2.5 py-2" aria-live="off">
                 <div id="prayerLabel" class="font-bold">নামাজের সময়</div>
                 <div id="prayerTimer" class="mt-1 font-semibold">লোড হচ্ছে...</div>
                 <div class="text-[9px] text-teal-100 mt-0.5">নাটোর, বাংলাদেশ</div>
@@ -662,7 +662,7 @@
             lastClockText = text;
             const clock = document.getElementById('liveClock');
             if (clock) {
-                clock.innerHTML = '<span style="display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:7px;font-size:16px;line-height:1.6"><span>ইংরেজি: ' + englishDate + '</span><span>•</span><span>বাংলা: ' + banglaDate + '</span><span>•</span><span>আরবি: ' + arabicDate + '</span></span><span style="display:block;font-size:16px;line-height:1.6;margin-top:4px">' + weekday + ' · ' + time + '</span>';
+                clock.innerHTML = '<span style="display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:7px;font-size:18px;line-height:1.55"><span>ইংরেজি: ' + englishDate + '</span><span>•</span><span>বাংলা: ' + banglaDate + '</span><span>•</span><span>আরবি: ' + arabicDate + '</span></span><span style="display:block;font-size:18px;line-height:1.55;margin-top:4px">' + weekday + ' · ' + time + '</span>';
                 clock.style.whiteSpace = 'normal';
             }
         }
