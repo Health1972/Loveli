@@ -604,7 +604,7 @@
             const timings = payload?.data?.timings;
             if (!timings) throw new Error('Prayer times missing');
             natorePrayerEvents = natorePrayerNames.map(([key,name]) => {
-                const match = String(timings[key] || '').match(/(\\d{1,2}):(\\d{2})/);
+                const match = String(timings[key] || '').match(/(\d{1,2}):(\d{2})/);
                 if (!match) return null;
                 const d = natoreLocalDateKey().split('-').map(Number);
                 return {name, key, at:new Date(d[0],d[1]-1,d[2],Number(match[1]),Number(match[2]),0,0)};
