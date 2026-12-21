@@ -1600,12 +1600,18 @@ ion>
     // Prescription photo OCR. Results remain editable drafts until caregiver confirms.
     let loveliPrescriptionDrafts = [];
     let loveliPrescriptionWorker = null;
+    // Keep the chosen image outside the DOM: cloud polling redraws the medicine tab.
+    let loveliSelectedPrescriptionFile = null;
+    let loveliPrescriptionObjectUrl = '';
     function loveliHandlePrescriptionFile(file) {
         const preview = document.getElementById('prescriptionImagePreview');
-        if (!file) { preview?.classList.add('hidden'); return; }
-        if (!file.type.startsWith('image/')) { showToast('একটি ছবির ফাইল নির্বাচন করুন।','error'); this.value=''; return; }
+        if (!file) return;
+        if (!file.type.startsWith('image/')) { showToast('একটি ছবির ফাইল নির্বাচন করুন।','error'); return; }
+        loveliSelectedPrescriptionFile = file;
+        if (loveliPrescriptionObjectUrl) URL.revokeObjectURL(loveliPrescriptionObjectUrl);
+        loveliPrescriptionObjectUrl = URL.createObjectURL(file);
         if (preview) {
-            preview.src = URL.createObjectURL(file);
+            preview.src = loveliPrescriptionObjectUrl;
             preview.classList.remove('hidden');
         }
         document.getElementById('prescriptionOcrStatus').textContent = 'ছবি নির্বাচন হয়েছে। এবার “ছবি থেকে লেখা পড়ুন” চাপুন।';
@@ -1637,7 +1643,7 @@ ion>
             if (statusNow) statusNow.textContent = 'এই সুবিধাটি শুধু Milon-এর অ্যাকাউন্টে চালু।';
             return showToast('শুধু আপনার অ্যাকাউন্ট থেকে প্রেসক্রিপশন যোগ করা যাবে।','error');
         }
-        const file = (document.getElementById('prescriptionCameraInput')?.files?.[0] || document.getElementById('prescriptionGalleryInput')?.files?.[0]);
+        const file = loveliSelectedPrescriptionFile || document.getElementById('prescriptionCameraInput')?.files?.[0] || document.getElementById('prescriptionGalleryInput')?.files?.[0];
         if (!file) return showToast('আগে প্রেসক্রিপশনের ছবি নির্বাচন করুন।','error');
         const btn = document.getElementById('prescriptionOcrBtn');
         const status = document.getElementById('prescriptionOcrStatus');
