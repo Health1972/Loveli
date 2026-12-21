@@ -100,9 +100,9 @@ class MainActivity : Activity() {
             return
         }
         web.evaluateJavascript(
-            "(function(){if(typeof navigateBack==='function'){return navigateBack()===true;}return false;})()"
+            "(function(){try{return typeof navigateBack==='function' && navigateBack()===true;}catch(e){return false;}})()"
         ) { handled ->
-            if (handled == "false" || handled == "null") runOnUiThread { finish() }
+            if (handled?.trim()?.trim('"') != "true") runOnUiThread { finish() }
         }
     }
 
