@@ -115,7 +115,35 @@ object AlarmScheduler {
                 set(Calendar.SECOND, 0)
                 set(Calendar.MILLISECOND, 0)
             }
-            if (due.timeInMillis <= now.timeInMillis) due.add(Calendar.DAY_OF_YEAR, 1)
+            val weeklyInterval = item.optInt("weeklyIntervalDays", 0)
+            if (weeklyInterval > 0) {
+                val startParts = item.optString("weeklyStartDate", "").split("-")
+                if (startParts.size != 3) continue
+                val startYear = startParts[0].toIntOrNull() ?: continue
+                val startMonth = startParts[1].toIntOrNull() ?: continue
+                val startDay = startParts[2].toIntOrNull() ?: continue
+                val utc = java.util.TimeZone.getTimeZone("UTC")
+                val startUtc = Calendar.getInstance(utc).apply {
+                    clear()
+                    set(startYear, startMonth - 1, startDay, 12, 0, 0)
+                }.timeInMillis
+                val todayUtc = Calendar.getInstance(utc).apply {
+                    val local = Calendar.getInstance()
+                    clear()
+                    set(local.get(Calendar.YEAR), local.get(Calendar.MONTH), local.get(Calendar.DAY_OF_MONTH), 12, 0, 0)
+                }.timeInMillis
+                val elapsedDays = Math.floorDiv(todayUtc - startUtc, 86400000L)
+                val daysUntilOccurrence = if (elapsedDays < 0) -elapsedDays else {
+                    val remainder = elapsedDays % weeklyInterval
+                    if (remainder == 0L) 0L else (weeklyInterval - remainder)
+                }
+                due.add(Calendar.DAY_OF_YEAR, daysUntilOccurrence.toInt())
+                if (daysUntilOccurrence == 0L && due.timeInMillis <= now.timeInMillis) {
+                    due.add(Calendar.DAY_OF_YEAR, weeklyInterval)
+                }
+            } else if (due.timeInMillis <= now.timeInMillis) {
+                due.add(Calendar.DAY_OF_YEAR, 1)
+            }
 
             val lead30 = (due.clone() as Calendar).apply { add(Calendar.MINUTE, -30) }
             val lead20 = (due.clone() as Calendar).apply { add(Calendar.MINUTE, -20) }
