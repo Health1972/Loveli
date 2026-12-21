@@ -100,9 +100,9 @@ class MainActivity : Activity() {
             return
         }
         web.evaluateJavascript(
-            "(function(){if(typeof navigateBack==='function'){navigateBack();return true;}return false;})()"
+            "(function(){if(typeof navigateBack==='function'){return navigateBack()===true;}return false;})()"
         ) { handled ->
-            if (handled == "false" || handled == "null") runOnUiThread { super.onBackPressed() }
+            if (handled == "false" || handled == "null") runOnUiThread { finish() }
         }
     }
 
