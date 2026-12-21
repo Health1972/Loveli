@@ -17,6 +17,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.window.OnBackInvokedDispatcher
 import android.widget.Toast
 import org.json.JSONArray
 
@@ -43,6 +44,14 @@ class MainActivity : Activity() {
         root.addView(notice, LinearLayout.LayoutParams(-1, -2))
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT
+            ) {
+                handleBackNavigation()
+            }
+        }
 
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
@@ -95,15 +104,15 @@ class MainActivity : Activity() {
     }
 
     override fun onBackPressed() {
-        if (!::web.isInitialized) {
-            super.onBackPressed()
-            return
-        }
+        handleBackNavigation()
+    }
+
+    private fun handleBackNavigation() {
+        if (!::web.isInitialized) return
         web.evaluateJavascript(
-            "(function(){try{return typeof navigateBack==='function' && navigateBack()===true;}catch(e){return false;}})()"
-        ) { _ ->
-            // Keep the app open at the home screen; JavaScript handles in-app back navigation.
-        }
+            "(function(){try{return typeof navigateBack==='function' && navigateBack()===true;}catch(e){return false;}})()",
+            null
+        )
     }
 
     class AndroidAlarmBridge(private val context: Context) {
