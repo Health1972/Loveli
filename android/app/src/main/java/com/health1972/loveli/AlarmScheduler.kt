@@ -28,9 +28,35 @@ object AlarmScheduler {
     }
 
     fun saveAndSchedule(context: Context, items: JSONArray) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(ITEMS, items.toString()).apply()
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val old = try { JSONArray(prefs.getString(ITEMS, "[]") ?: "[]") } catch (_: Exception) { JSONArray() }
+        cancelItems(context, old)
+        prefs.edit().putString(ITEMS, items.toString()).apply()
         scheduleAll(context, items)
+    }
+
+    fun markAlarmFiredAndScheduleNext(context: Context, itemId: Long) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val items = try { JSONArray(prefs.getString(ITEMS, "[]") ?: "[]") } catch (_: Exception) { JSONArray() }
+        for (i in 0 until items.length()) {
+            val item = items.optJSONObject(i) ?: continue
+            if (item.optLong("id") == itemId) item.put("lastAlarmDate", dateKey(Calendar.getInstance()))
+        }
+        prefs.edit().putString(ITEMS, items.toString()).apply()
+        scheduleAll(context, items)
+    }
+
+    private fun cancelItems(context: Context, items: JSONArray) {
+        val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        for (i in 0 until items.length()) {
+            val item = items.optJSONObject(i) ?: continue
+            val id = item.optLong("id", 0L)
+            if (id == 0L) continue
+            val pi = PendingIntent.getBroadcast(context, requestCode(id),
+                Intent(context, AlarmReceiver::class.java),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+            if (pi != null) manager.cancel(pi)
+        }
     }
 
     fun rescheduleSaved(context: Context) {
@@ -63,17 +89,25 @@ object AlarmScheduler {
             val hour = parts[0].toIntOrNull() ?: continue
             val minute = parts[1].toIntOrNull() ?: continue
             val now = Calendar.getInstance()
-            val alarm = Calendar.getInstance().apply {
+            val due = Calendar.getInstance().apply {
                 set(Calendar.HOUR_OF_DAY, hour)
                 set(Calendar.MINUTE, minute)
                 set(Calendar.SECOND, 0)
                 set(Calendar.MILLISECOND, 0)
-                add(Calendar.MINUTE, -30)
-                if (timeInMillis <= now.timeInMillis) add(Calendar.DAY_OF_YEAR, 1)
             }
-            val doneToday = item.optString("lastDoneDate", "") == dateKey(now)
+            val alarm = (due.clone() as Calendar).apply { add(Calendar.MINUTE, -30) }
+            if (alarm.timeInMillis <= now.timeInMillis) {
+                if (due.timeInMillis > now.timeInMillis) {
+                    alarm.timeInMillis = now.timeInMillis + 1500L
+                } else {
+                    alarm.add(Calendar.DAY_OF_YEAR, 1)
+                }
+            }
+            val today = dateKey(now)
+            val doneToday = item.optString("lastDoneDate", "") == today
+            val alarmedToday = item.optString("lastAlarmDate", "") == today
             val courseExpired = item.optBoolean("courseCompletedDismissed", false)
-            if (doneToday || courseExpired) {
+            if (doneToday || alarmedToday || courseExpired) {
                 manager.cancel(pi)
                 continue
             }
