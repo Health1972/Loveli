@@ -1471,7 +1471,11 @@ ion>
         if (Array.isArray(data.historyLogs) && loveliRole === 'admin') historyLogs = data.historyLogs;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
         localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
-        renderCounts(); renderCurrentTab(); syncAndroidAlarms();
+        renderCounts();
+        // Do not redraw the medicine screen while prescription OCR is running:
+        // replacing innerHTML detaches the preview/status nodes and interrupts the visible workflow.
+        if (!window.loveliPrescriptionBusy) renderCurrentTab();
+        syncAndroidAlarms();
         updateSyncBadge('☁️ নিরাপদে সিঙ্ক হয়েছে', 'bg-emerald-100 text-emerald-900');
         if (!silent) showToast('☁️ নতুন রুটিন সিঙ্ক হয়েছে।');
       } catch (e) {
@@ -1647,6 +1651,7 @@ ion>
         if (!file) return showToast('আগে প্রেসক্রিপশনের ছবি নির্বাচন করুন।','error');
         const btn = document.getElementById('prescriptionOcrBtn');
         const status = document.getElementById('prescriptionOcrStatus');
+        window.loveliPrescriptionBusy = true;
         btn.disabled = true;
         btn.textContent = 'ছবি পড়া হচ্ছে...';
         try {
@@ -1669,6 +1674,7 @@ ion>
             status.textContent = 'ছবি পড়া যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
             showToast('প্রেসক্রিপশন পড়তে সমস্যা হয়েছে।','error');
         } finally {
+            window.loveliPrescriptionBusy = false;
             btn.disabled = false;
             btn.textContent = 'ছবি থেকে লেখা পড়ুন';
         }
