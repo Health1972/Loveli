@@ -729,7 +729,7 @@ ion>
             const previous = tabNavigationStack.pop();
             currentTab = previous;
             ['meds', 'meals', 'exercises', 'history'].forEach(k => {
-                document.getElementById(`${k}Section`).classList.toggle('hidden', k !== previous);
+                document.getElementById(`${k}Section`)?.classList.toggle('hidden', k !== previous);
                 const tabButton = document.getElementById(`tab-${k}`);
                 if (tabButton) tabButton.className = k === previous
                     ? 'py-2.5 rounded-xl bg-teal-700 text-white font-bold shadow-sm'
@@ -756,7 +756,7 @@ ion>
         document.getElementById('homeUpcomingPanel')?.classList.add('hidden');
         currentTab = t;
         ['meds', 'meals', 'exercises', 'history'].forEach(k => {
-            document.getElementById(`${k}Section`).classList.toggle('hidden', k !== t);
+            document.getElementById(`${k}Section`)?.classList.toggle('hidden', k !== t);
             const tabButton = document.getElementById(`tab-${k}`);
             if (tabButton) tabButton.className = k === t
                 ? 'py-2.5 rounded-xl bg-teal-700 text-white font-bold shadow-sm'
