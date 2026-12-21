@@ -66,7 +66,11 @@ class AlarmReceiver : BroadcastReceiver() {
     }
 
     private fun ttsLanguage(engine: TextToSpeech): Boolean {
-        val result = engine.setLanguage(Locale("bn", "BD"))
+        var result = engine.setLanguage(Locale("bn", "BD"))
+        if (result == TextToSpeech.LANG_MISSING_DATA ||
+            result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            result = engine.setLanguage(Locale("bn", "IN"))
+        }
         return result != TextToSpeech.LANG_MISSING_DATA &&
             result != TextToSpeech.LANG_NOT_SUPPORTED
     }
