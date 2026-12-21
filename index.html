@@ -162,6 +162,9 @@ ion>
         </div>
 
         
+        <!-- Day-part navigation: above caregiver editor, like mother's view -->
+        <div id="dayPartNavHost"></div>
+
         <!-- PWA Update Banner -->
         <div id="pwaUpdateBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 shadow-sm">
             <span class="text-xs font-bold">🔄 নতুন আপডেট এসেছে!</span>
@@ -761,6 +764,10 @@ ion>
     }
 
     function renderCurrentTab() {
+        const dayPartHost = document.getElementById('dayPartNavHost');
+        if (dayPartHost) {
+            dayPartHost.innerHTML = ['meds', 'meals', 'exercises'].includes(currentTab) ? renderDayPartNav() : '';
+        }
         if (currentTab === 'meds') renderMeds();
         else if (currentTab === 'meals') renderMeals();
         else if (currentTab === 'exercises') renderExercises();
@@ -950,7 +957,7 @@ ion>
         const meds = items.filter(i => i.kind === 'med').sort((a, b) => a.time.localeCompare(b.time));
         const box = document.getElementById('medsSection');
         if (!meds.length) {
-            box.innerHTML = renderDayPartNav() + `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো ওষুধ সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে ওষুধ যোগ করুন।</div>`;
+            box.innerHTML = `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">এখনও কোনো ওষুধ সেভ করা নেই। উপরে <b>"ওষুধ/সময় সেট ও এডিট"</b> থেকে ওষুধ যোগ করুন।</div>`;
             return;
         }
         const dayParts = [
@@ -958,7 +965,7 @@ ion>
             { name: 'দুপুর', title: 'দুপুরের ওষুধ', icon: '☀️', style: 'bg-sky-50 border-sky-200 text-sky-900' },
             { name: 'রাত', title: 'রাতের ওষুধ', icon: '🌙', style: 'bg-indigo-50 border-indigo-200 text-indigo-900' }
         ];
-        box.innerHTML = renderDayPartNav() + dayParts.filter(part => part.name === activeDayPart).map(part => {
+        box.innerHTML = dayParts.filter(part => part.name === activeDayPart).map(part => {
             const partMeds = meds.filter(m => getMedDayPart(m) === part.name);
             if (!partMeds.length) return `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">${activeDayPart}র কোনো ওষুধ যোগ করা হয়নি।</div>`;
             return `
@@ -1023,10 +1030,10 @@ ion>
         const meals = items.filter(i => i.kind === 'meal' && getDayPartFromSlot(i.slot, i.time) === activeDayPart).sort((a, b) => a.time.localeCompare(b.time));
         const box = document.getElementById('mealsSection');
         if (!meals.length) {
-            box.innerHTML = renderDayPartNav() + `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">${activeDayPart}র কোনো খাবারের সময় যোগ করা হয়নি।</div>`;
+            box.innerHTML = `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">${activeDayPart}র কোনো খাবারের সময় যোগ করা হয়নি।</div>`;
             return;
         }
-        box.innerHTML = renderDayPartNav() + meals.map(m => {
+        box.innerHTML = meals.map(m => {
             const done = m.lastDoneDate === tKey;
             return `
                 <div class="card-box rounded-3xl p-4 border-l-4 ${done ? 'border-l-emerald-500 bg-emerald-50/40' : 'border-l-amber-500'}">
@@ -1058,10 +1065,10 @@ ion>
         const exs = items.filter(i => i.kind === 'exercise' && getDayPartFromSlot(i.slot, i.time) === activeDayPart).sort((a, b) => a.time.localeCompare(b.time));
         const box = document.getElementById('exercisesSection');
         if (!exs.length) {
-            box.innerHTML = renderDayPartNav() + `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">${activeDayPart}র কোনো ব্যায়াম যোগ করা হয়নি।</div>`;
+            box.innerHTML = `<div class="card-box rounded-3xl p-8 text-center text-sm text-slate-500">${activeDayPart}র কোনো ব্যায়াম যোগ করা হয়নি।</div>`;
             return;
         }
-        box.innerHTML = renderDayPartNav() + exs.map(e => {
+        box.innerHTML = exs.map(e => {
             const done = e.lastDoneDate === tKey;
             return `
                 <div class="card-box rounded-3xl p-4 border-l-4 ${done ? 'border-l-emerald-500 bg-emerald-50/40' : 'border-l-emerald-600'}">
