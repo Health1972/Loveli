@@ -160,15 +160,13 @@ object AlarmScheduler {
                 due.add(Calendar.DAY_OF_YEAR, 1)
             }
 
-            val lead30 = (due.clone() as Calendar).apply { add(Calendar.MINUTE, -30) }
             val lead20 = (due.clone() as Calendar).apply { add(Calendar.MINUTE, -20) }
             val stage: Int
             val fireAt: Calendar
             when {
-                now.timeInMillis < lead30.timeInMillis -> { stage = 0; fireAt = lead30 }
-                now.timeInMillis < lead20.timeInMillis -> { stage = 1; fireAt = lead20 }
-                now.timeInMillis < due.timeInMillis -> { stage = 2; fireAt = due }
-                else -> { stage = 0; fireAt = (due.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 1); add(Calendar.MINUTE, -30) } }
+                now.timeInMillis < lead20.timeInMillis -> { stage = 0; fireAt = lead20 }
+                now.timeInMillis < due.timeInMillis -> { stage = 1; fireAt = due }
+                else -> { stage = 0; fireAt = (due.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 1); add(Calendar.MINUTE, -20) } }
             }
             val intent = Intent(context, AlarmReceiver::class.java).apply {
                 putExtra("itemId", id)
