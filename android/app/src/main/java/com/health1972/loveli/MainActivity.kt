@@ -130,6 +130,14 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun syncPrayerSchedule(json: String, role: String) {
+            try {
+                if (role != "mother") return
+                AlarmScheduler.saveAndSchedulePrayerTimes(context, JSONArray(json))
+            } catch (_: Exception) { }
+        }
+
+        @JavascriptInterface
         fun openAlarmSettings() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
