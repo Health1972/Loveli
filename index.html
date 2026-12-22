@@ -794,6 +794,12 @@
             const role = window.loveliRole;
             if (role === 'mother') window.AndroidAlarmBridge.syncSchedule(JSON.stringify(items), role);
             else if (role === 'admin' || role === 'unauthorized') window.AndroidAlarmBridge.syncSchedule('[]', role);
+            if (role === 'mother' && typeof window.AndroidAlarmBridge.syncPrayerSchedule === 'function' && natorePrayerEvents.length) {
+                const prayerTimes = natorePrayerEvents
+                    .filter(event => event.key !== 'Sunrise')
+                    .map(event => ({name:event.name, time:event.at.toTimeString().slice(0,5)}));
+                window.AndroidAlarmBridge.syncPrayerSchedule(JSON.stringify(prayerTimes), role);
+            }
         } catch (e) { console.warn('Android alarm sync failed', e); }
     }
 
