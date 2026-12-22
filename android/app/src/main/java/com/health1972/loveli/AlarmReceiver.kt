@@ -7,6 +7,20 @@ import android.os.Build
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.getBooleanExtra("prayerAlarm", false)) {
+            val prayerName = intent.getStringExtra("prayerName") ?: "নামাজ"
+            AlarmScheduler.scheduleNextPrayer(context)
+            val prayerService = Intent(context, AlarmRingingService::class.java).apply {
+                putExtra("itemId", -1L)
+                putExtra("name", prayerName)
+                putExtra("spoken", "মা, $prayerName নামাজের সময় হয়েছে")
+            }
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(prayerService)
+                else context.startService(prayerService)
+            } catch (_: Exception) { }
+            return
+        }
         val itemId = intent.getLongExtra("itemId", 0L)
         if (itemId == 0L || AlarmScheduler.isItemDoneToday(context, itemId)) {
             AlarmScheduler.markAlarmFiredAndScheduleNext(context, itemId)
