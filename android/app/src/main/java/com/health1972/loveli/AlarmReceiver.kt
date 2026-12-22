@@ -15,7 +15,12 @@ class AlarmReceiver : BroadcastReceiver() {
         val name = intent.getStringExtra("name") ?: "আপনার কাজ"
         val kind = intent.getStringExtra("kind") ?: "med"
         val stage = intent.getIntExtra("stage", 0)
-        val spoken = "মা আপনার $name এর সময় হয়ে গেছে"
+        val spoken = when (kind) {
+            "med" -> "মা, ওষুধের সময় হয়েছে"
+            "meal" -> "মা, খাবারের সময় হয়েছে"
+            "exercise" -> "মা, ব্যায়ামের সময় হয়েছে"
+            else -> "মা আপনার $name এর সময় হয়ে গেছে"
+        }
         val service = Intent(context, AlarmRingingService::class.java).apply {
             putExtra("itemId", itemId)
             putExtra("name", name)
