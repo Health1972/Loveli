@@ -1090,7 +1090,7 @@
             const remaining = due.getTime() - now.getTime();
             // Show from 30 minutes before due time and keep visible after due
             // until the mother marks the item completed.
-            return remaining <= 30 * 60000;
+            return remaining <= 30 * 60000 && remaining >= -60 * 60000;
         }).sort((a, b) => a.time.localeCompare(b.time));
         if (!upcoming.length) {
             box.innerHTML = '<div class="card-box rounded-2xl p-4 text-center text-sm text-slate-500">এখন কোনো অসম্পন্ন নির্ধারিত কাজ নেই।</div>';
@@ -1264,7 +1264,7 @@
         const remaining = due.getTime() - now.getTime();
         // Completion becomes available 30 minutes before due and stays available
         // until the item is marked completed, including after its due time.
-        return remaining <= 30 * 60000;
+        return remaining <= 30 * 60000 && remaining >= -60 * 60000;
     }
 
     function markDone(id) {
