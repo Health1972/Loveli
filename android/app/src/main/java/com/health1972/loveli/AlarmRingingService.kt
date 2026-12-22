@@ -161,6 +161,11 @@ class AlarmRingingService : Service() {
             stopSelf()
             return
         }
+        // Prayer-time announcements (itemId -1) are spoken exactly once.
+        if (currentAlarm?.itemId == -1L) {
+            stopSelf()
+            return
+        }
         if (multipleAlarms) {
             currentAlarm = null
             if (pendingAlarms.isNotEmpty()) speakNextAlarm() else stopSelf()
