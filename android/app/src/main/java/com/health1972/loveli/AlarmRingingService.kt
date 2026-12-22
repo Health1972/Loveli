@@ -21,6 +21,8 @@ class AlarmRingingService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var batchWindowClosed = false
+    private var isSpeaking = false
     private var isRinging = false
     private var multipleAlarms = false
     private var currentAlarm: AlarmMessage? = null
@@ -28,7 +30,7 @@ class AlarmRingingService : Service() {
     private var stopAtElapsedRealtime = 0L
     private var utteranceNumber = 0
 
-    private val batchStartTask = Runnable { startSpeakingBatch() }
+    private val batchStartTask = Runnable { batchWindowClosed = true; startSpeakingBatch() }
     private val stopTask = Runnable { stopSelf() }
     private val repeatSpeechTask = Runnable { speakCurrentAlarm() }
 
@@ -53,7 +55,7 @@ class AlarmRingingService : Service() {
             multipleAlarms = true
             stopAtElapsedRealtime = startedAt + 60_000L
             handler.removeCallbacks(stopTask)
-            handler.postAtTime(stopTask, stopAtElapsedRealtime)
+            handler.postDelayed(stopTask, (stopAtElapsedRealtime - SystemClock.elapsedRealtime()).coerceAtLeast(0L))
         }
         return START_NOT_STICKY
     }
@@ -96,10 +98,10 @@ class AlarmRingingService : Service() {
                     }
                     engine.setSpeechRate(0.88f)
                     engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                        override fun onStart(utteranceId: String?) = Unit
+                        override fun onStart(utteranceId: String?) { handler.post { isSpeaking = true } }
 
                         override fun onDone(utteranceId: String?) {
-                            handler.post { onSpeechFinished() }
+                            handler.post { isSpeaking = false; onSpeechFinished() }
                         }
 
                         @Deprecated("Deprecated in Java")
@@ -108,11 +110,7 @@ class AlarmRingingService : Service() {
                         }
                     })
                     ttsReady = true
-                    if (handler.hasCallbacks(batchStartTask)) {
-                        // The scheduled batch task will start speech shortly.
-                    } else {
-                        startSpeakingBatch()
-                    }
+                    if (batchWindowClosed) startSpeakingBatch()
                 } catch (_: Exception) {
                     stopSelf()
                 }
@@ -129,7 +127,7 @@ class AlarmRingingService : Service() {
             stopAtElapsedRealtime = startedAt + 60_000L
         }
         handler.removeCallbacks(stopTask)
-        handler.postAtTime(stopTask, stopAtElapsedRealtime)
+        handler.postDelayed(stopTask, (stopAtElapsedRealtime - SystemClock.elapsedRealtime()).coerceAtLeast(0L))
         speakNextAlarm()
     }
 
@@ -180,6 +178,7 @@ class AlarmRingingService : Service() {
         tts = null
         pendingAlarms.clear()
         currentAlarm = null
+        isSpeaking = false
         isRinging = false
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
