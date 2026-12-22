@@ -34,14 +34,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(0xFFF8FAFC.toInt())
         }
-        val notice = TextView(this).apply {
-            text = "লাভলী হেলথ • অ্যালার্ম চালু রাখতে অনুমতি দিন"
-            textSize = 13f
-            setPadding(14, 8, 14, 8)
-            setTextColor(0xFF115E59.toInt())
-        }
         web = WebView(this)
-        root.addView(notice, LinearLayout.LayoutParams(-1, -2))
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
 
