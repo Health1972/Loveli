@@ -10,6 +10,7 @@ class BootReceiver : BroadcastReceiver() {
             intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             AlarmScheduler.createChannel(context)
             AlarmScheduler.rescheduleSaved(context)
+            AlarmScheduler.reschedulePrayer(context)
         }
     }
 }
