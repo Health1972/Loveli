@@ -62,6 +62,70 @@ object AlarmScheduler {
         scheduleAll(context, items)
     }
 
+    private const val PRAYER_PREFS = "loveli_prayer_alarm_prefs"
+    private const val PRAYER_TIMES = "times_json"
+    private const val PRAYER_REQUEST_BASE = 900000000
+
+    fun saveAndSchedulePrayerTimes(context: Context, times: JSONArray) {
+        context.getSharedPreferences(PRAYER_PREFS, Context.MODE_PRIVATE)
+            .edit().putString(PRAYER_TIMES, times.toString()).apply()
+        scheduleNextPrayer(context)
+    }
+
+    fun reschedulePrayer(context: Context) = scheduleNextPrayer(context)
+
+    fun scheduleNextPrayer(context: Context) {
+        val prefs = context.getSharedPreferences(PRAYER_PREFS, Context.MODE_PRIVATE)
+        val times = try { JSONArray(prefs.getString(PRAYER_TIMES, "[]") ?: "[]") } catch (_: Exception) { JSONArray() }
+        val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        for (i in 0 until 5) {
+            val oldPi = PendingIntent.getBroadcast(context, PRAYER_REQUEST_BASE + i,
+                Intent(context, AlarmReceiver::class.java), PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+            if (oldPi != null) manager.cancel(oldPi)
+        }
+        val now = Calendar.getInstance()
+        var bestAt: Calendar? = null
+        var bestName = ""
+        var bestIndex = -1
+        for (dayOffset in 0..1) {
+            for (i in 0 until times.length()) {
+                val item = times.optJSONObject(i) ?: continue
+                val parts = item.optString("time", "").split(":")
+                if (parts.size != 2) continue
+                val hour = parts[0].toIntOrNull() ?: continue
+                val minute = parts[1].toIntOrNull() ?: continue
+                val at = (now.clone() as Calendar).apply {
+                    add(Calendar.DAY_OF_YEAR, dayOffset)
+                    set(Calendar.HOUR_OF_DAY, hour)
+                    set(Calendar.MINUTE, minute)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+                if (at.timeInMillis <= now.timeInMillis) continue
+                if (bestAt == null || at.timeInMillis < bestAt!!.timeInMillis) {
+                    bestAt = at
+                    bestName = item.optString("name", "নামাজ")
+                    bestIndex = i
+                }
+            }
+        }
+        val fireAt = bestAt ?: return
+        val intent = Intent(context, AlarmReceiver::class.java).apply {
+            putExtra("prayerAlarm", true)
+            putExtra("prayerName", bestName)
+            putExtra("prayerIndex", bestIndex)
+        }
+        val pi = PendingIntent.getBroadcast(context, PRAYER_REQUEST_BASE + bestIndex, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fireAt.timeInMillis, pi)
+            else manager.setExact(AlarmManager.RTC_WAKEUP, fireAt.timeInMillis, pi)
+        } catch (_: SecurityException) {
+            manager.set(AlarmManager.RTC_WAKEUP, fireAt.timeInMillis, pi)
+        }
+    }
+
     fun isItemDoneToday(context: Context, itemId: Long): Boolean {
         val items = try {
             JSONArray(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(ITEMS, "[]") ?: "[]")
