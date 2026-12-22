@@ -11,28 +11,54 @@ import android.os.Looper
 import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import java.util.ArrayDeque
 import java.util.Locale
 
 class AlarmRingingService : Service() {
-    @Volatile private var isRinging = false
-    private var tts: TextToSpeech? = null
+    private data class AlarmMessage(val itemId: Long, val name: String, val spoken: String)
+
+    private val pendingAlarms = ArrayDeque<AlarmMessage>()
     private val handler = Handler(Looper.getMainLooper())
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private var isRinging = false
+    private var multipleAlarms = false
+    private var currentAlarm: AlarmMessage? = null
+    private var startedAt = 0L
     private var stopAtElapsedRealtime = 0L
-    private var spokenText = ""
     private var utteranceNumber = 0
+
+    private val batchStartTask = Runnable { startSpeakingBatch() }
     private val stopTask = Runnable { stopSelf() }
-    private val repeatSpeechTask = Runnable { speakAgainIfTimeRemains() }
+    private val repeatSpeechTask = Runnable { speakCurrentAlarm() }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // Only the first alarm is allowed to ring; simultaneous alarms are ignored.
-        if (isRinging) return START_NOT_STICKY
-        isRinging = true
-
         val itemId = intent?.getLongExtra("itemId", 0L) ?: 0L
-        val name = intent?.getStringExtra("name") ?: "আপনার কাজ"
-        spokenText = intent?.getStringExtra("spoken") ?: "মা আপনার $name এর সময় হয়ে গেছে"
-        stopAtElapsedRealtime = SystemClock.elapsedRealtime() + 60_000L
+        if (itemId == 0L) return START_NOT_STICKY
 
+        val name = intent?.getStringExtra("name") ?: "আপনার কাজ"
+        val spoken = intent?.getStringExtra("spoken") ?: "মা আপনার কাজের সময় হয়েছে"
+        pendingAlarms.addLast(AlarmMessage(itemId, name, spoken))
+
+        if (!isRinging) {
+            isRinging = true
+            startedAt = SystemClock.elapsedRealtime()
+            stopAtElapsedRealtime = startedAt + 30_000L
+            showAlarmNotification(itemId, name)
+            handler.postDelayed(batchStartTask, 600L)
+            initializeTts()
+        } else {
+            // If another alarm arrives while one is being announced, queue it
+            // and give the complete group at most one minute.
+            multipleAlarms = true
+            stopAtElapsedRealtime = startedAt + 60_000L
+            handler.removeCallbacks(stopTask)
+            handler.postAtTime(stopTask, stopAtElapsedRealtime)
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun showAlarmNotification(itemId: Long, name: String) {
         val open = PendingIntent.getActivity(
             this, 77,
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -56,8 +82,9 @@ class AlarmRingingService : Service() {
         } else {
             startForeground(5000 + (itemId % 1000).toInt(), notification)
         }
+    }
 
-        // Speak repeatedly for up to one minute. No ringtone is played.
+    private fun initializeTts() {
         tts = TextToSpeech(applicationContext) { status ->
             val engine = tts
             if (status == TextToSpeech.SUCCESS && engine != null && isRinging) {
@@ -72,46 +99,87 @@ class AlarmRingingService : Service() {
                         override fun onStart(utteranceId: String?) = Unit
 
                         override fun onDone(utteranceId: String?) {
-                            if (isRinging && SystemClock.elapsedRealtime() < stopAtElapsedRealtime) {
-                                handler.postDelayed(repeatSpeechTask, 1_000L)
-                            }
+                            handler.post { onSpeechFinished() }
                         }
 
                         @Deprecated("Deprecated in Java")
                         override fun onError(utteranceId: String?) {
-                            if (isRinging && SystemClock.elapsedRealtime() < stopAtElapsedRealtime) {
-                                handler.postDelayed(repeatSpeechTask, 1_000L)
-                            }
+                            handler.post { onSpeechFinished() }
                         }
                     })
-                    speakAgainIfTimeRemains()
-                } catch (_: Exception) { }
+                    ttsReady = true
+                    if (handler.hasCallbacks(batchStartTask)) {
+                        // The scheduled batch task will start speech shortly.
+                    } else {
+                        startSpeakingBatch()
+                    }
+                } catch (_: Exception) {
+                    stopSelf()
+                }
+            } else if (isRinging) {
+                stopSelf()
             }
         }
-
-        handler.removeCallbacks(stopTask)
-        handler.removeCallbacks(repeatSpeechTask)
-        handler.postDelayed(stopTask, 60_000L)
-        return START_NOT_STICKY
     }
 
-    private fun speakAgainIfTimeRemains() {
-        val engine = tts ?: return
+    private fun startSpeakingBatch() {
+        if (!isRinging || !ttsReady || currentAlarm != null) return
+        if (pendingAlarms.size > 1) {
+            multipleAlarms = true
+            stopAtElapsedRealtime = startedAt + 60_000L
+        }
+        handler.removeCallbacks(stopTask)
+        handler.postAtTime(stopTask, stopAtElapsedRealtime)
+        speakNextAlarm()
+    }
+
+    private fun speakNextAlarm() {
+        if (!isRinging || SystemClock.elapsedRealtime() >= stopAtElapsedRealtime) {
+            stopSelf()
+            return
+        }
+        currentAlarm = pendingAlarms.pollFirst()
+        val message = currentAlarm ?: run {
+            stopSelf()
+            return
+        }
+        speak(message.spoken)
+    }
+
+    private fun speakCurrentAlarm() {
+        val message = currentAlarm ?: return
         if (!isRinging || SystemClock.elapsedRealtime() >= stopAtElapsedRealtime) return
+        speak(message.spoken)
+    }
+
+    private fun speak(text: String) {
+        val engine = tts ?: return
         utteranceNumber += 1
-        engine.speak(
-            spokenText,
-            TextToSpeech.QUEUE_FLUSH,
-            null,
-            "loveli-repeat-$utteranceNumber"
-        )
+        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "loveli-alarm-$utteranceNumber")
+    }
+
+    private fun onSpeechFinished() {
+        if (!isRinging || SystemClock.elapsedRealtime() >= stopAtElapsedRealtime) {
+            stopSelf()
+            return
+        }
+        if (multipleAlarms) {
+            currentAlarm = null
+            if (pendingAlarms.isNotEmpty()) speakNextAlarm() else stopSelf()
+        } else {
+            handler.removeCallbacks(repeatSpeechTask)
+            handler.postDelayed(repeatSpeechTask, 1_000L)
+        }
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(batchStartTask)
         handler.removeCallbacks(stopTask)
         handler.removeCallbacks(repeatSpeechTask)
         try { tts?.stop(); tts?.shutdown() } catch (_: Exception) { }
         tts = null
+        pendingAlarms.clear()
+        currentAlarm = null
         isRinging = false
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
