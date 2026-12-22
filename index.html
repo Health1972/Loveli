@@ -630,6 +630,7 @@
                 return {name, key, at:new Date(d[0],d[1]-1,d[2],Number(match[1]),Number(match[2]),0,0)};
             }).filter(Boolean);
             natorePrayerDate = natoreLocalDateKey();
+            syncAndroidPrayerSchedule();
         } catch (error) {
             const label = document.getElementById('prayerLabel');
             const timer = document.getElementById('prayerTimer');
@@ -787,6 +788,17 @@
     }
     syncNotifPermission();
 
+    function syncAndroidPrayerSchedule() {
+        try {
+            if (window.loveliRole !== 'mother' || !window.AndroidAlarmBridge ||
+                typeof window.AndroidAlarmBridge.syncPrayerSchedule !== 'function' || !natorePrayerEvents.length) return;
+            const prayerTimes = natorePrayerEvents
+                .filter(event => event.key !== 'Sunrise')
+                .map(event => ({name:event.name, time:event.at.toTimeString().slice(0,5)}));
+            window.AndroidAlarmBridge.syncPrayerSchedule(JSON.stringify(prayerTimes), 'mother');
+        } catch (e) { console.warn('Prayer alarm sync failed', e); }
+    }
+
     // Native Android alarms are enabled only for the authenticated mother's phone.
     function syncAndroidAlarms() {
         try {
@@ -794,12 +806,7 @@
             const role = window.loveliRole;
             if (role === 'mother') window.AndroidAlarmBridge.syncSchedule(JSON.stringify(items), role);
             else if (role === 'admin' || role === 'unauthorized') window.AndroidAlarmBridge.syncSchedule('[]', role);
-            if (role === 'mother' && typeof window.AndroidAlarmBridge.syncPrayerSchedule === 'function' && natorePrayerEvents.length) {
-                const prayerTimes = natorePrayerEvents
-                    .filter(event => event.key !== 'Sunrise')
-                    .map(event => ({name:event.name, time:event.at.toTimeString().slice(0,5)}));
-                window.AndroidAlarmBridge.syncPrayerSchedule(JSON.stringify(prayerTimes), role);
-            }
+            syncAndroidPrayerSchedule();
         } catch (e) { console.warn('Android alarm sync failed', e); }
     }
 
