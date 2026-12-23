@@ -1344,6 +1344,7 @@
         it.lastDoneDate = todayKey();
         historyLogs.unshift({
             id: Date.now() + Math.random(),
+            itemId: it.id,
             dateKey: todayKey(),
             dateLabel: now.toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
             timeLabel: now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }),
@@ -1698,6 +1699,8 @@
 
     const SYNC_CFG_KEY = 'maa_care_sync_cfg_v1';
     const SYNC_DIRTY_KEY = 'maa_care_sync_dirty_v1';
+    const MOTHER_COMPLETION_QUEUE_KEY = 'loveli_mother_completion_queue_v1';
+    let motherCompletionQueue = JSON.parse(localStorage.getItem(MOTHER_COMPLETION_QUEUE_KEY) || '[]');
     let syncCfg = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || '{"code":"","url":"","updatedAt":0}');
     let isDirty = localStorage.getItem(SYNC_DIRTY_KEY) === '1';
 
@@ -1886,6 +1889,24 @@
       }
       return true;
     }
+    function loveliSaveCompletionQueue() {
+      localStorage.setItem(MOTHER_COMPLETION_QUEUE_KEY, JSON.stringify(motherCompletionQueue));
+    }
+    async function loveliPushMotherCompletions() {
+      if (loveliRole !== 'mother' || !loveliCloudReady || !navigator.onLine || !loveliDbRef || !motherCompletionQueue.length) return;
+      const pending = [...motherCompletionQueue];
+      try {
+        for (const entry of pending) {
+          await loveliDbRef.child('motherCompletions').child(String(entry.id)).set(entry);
+          motherCompletionQueue = motherCompletionQueue.filter(x => String(x.id) !== String(entry.id));
+          loveliSaveCompletionQueue();
+        }
+        updateSyncBadge('☁️ মায়ের কাজ সিঙ্ক হয়েছে', 'bg-emerald-100 text-emerald-900');
+      } catch (e) {
+        loveliSaveCompletionQueue();
+        updateSyncBadge('সিঙ্ক অপেক্ষায়', 'bg-amber-100 text-amber-900');
+      }
+    }
     async function loveliPullCloud(silent=true) {
       if (!loveliCloudReady || !navigator.onLine || !loveliDbRef) return;
       try {
@@ -1905,6 +1926,17 @@
           } else items = data.items;
         }
         if (Array.isArray(data.historyLogs) && loveliRole === 'admin') historyLogs = data.historyLogs;
+        if (loveliRole === 'admin' && data.motherCompletions && typeof data.motherCompletions === 'object') {
+          const merged = new Map(historyLogs.map(x => [String(x.id), x]));
+          for (const entry of Object.values(data.motherCompletions)) {
+            if (entry && entry.id != null) {
+              merged.set(String(entry.id), entry);
+              const scheduled = items.find(x => String(x.id) === String(entry.itemId));
+              if (scheduled && entry.dateKey) scheduled.lastDoneDate = entry.dateKey;
+            }
+          }
+          historyLogs = Array.from(merged.values()).sort((a,b) => Number(b.id) - Number(a.id));
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
         localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
         renderCounts(); renderCurrentTab(); syncAndroidAlarms();
@@ -1948,7 +1980,7 @@
       localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
       syncAndroidAlarms(); renderCounts(); renderCurrentTab();
       if (loveliRole === 'admin') loveliPushCloud();
-      // Mother's completion taps remain local; mother never writes to cloud.
+      if (loveliRole === 'mother') loveliPushMotherCompletions();
     };
     const loveliOriginalSetMode = setMode;
     setMode = function(nextMode) {
@@ -2018,6 +2050,7 @@
         }
         loveliCloudReady = true;
         syncCfg = {code:'loveli-maa-health',url:LOVELI_FIREBASE_CONFIG.databaseURL,updatedAt:Number(syncCfg.updatedAt||0)};
+        if (loveliRole === 'mother') await loveliPushMotherCompletions();
         localStorage.setItem(SYNC_CFG_KEY,JSON.stringify(syncCfg));
         if (loveliRole === 'admin') {
           await loveliPullCloud(true);
@@ -2030,8 +2063,9 @@
     } catch (e) {
       loveliAuthMessage('Firebase চালু হয়নি। নেট সংযোগ পরীক্ষা করুন।');
     }
-    window.addEventListener('online',()=>loveliPullCloud(true));
-    setInterval(()=>loveliPullCloud(true),20000);
+    window.addEventListener('online',()=>{ loveliPushMotherCompletions(); loveliPullCloud(true); });
+    document.addEventListener('visibilitychange',()=>{ if (!document.hidden && navigator.onLine) { loveliPushMotherCompletions(); loveliPullCloud(true); } });
+    setInterval(()=>{ loveliPushMotherCompletions(); loveliPullCloud(true); },20000);
 
     // Show the supplied family photo briefly before the app interface.
     window.addEventListener('load', () => {
