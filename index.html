@@ -1342,7 +1342,7 @@
         }
         const now = new Date();
         it.lastDoneDate = todayKey();
-        historyLogs.unshift({
+        const completionEntry = {
             id: Date.now() + Math.random(),
             itemId: it.id,
             dateKey: todayKey(),
@@ -1351,7 +1351,12 @@
             kind: it.kind,
             name: it.name,
             detail: it.kind === 'med' ? (it.dose || '') : (it.kind === 'meal' ? ([it.slot, it.note].filter(Boolean).join(' • ')) : ([it.slot, it.duration].filter(Boolean).join(' • ')))
-        });
+        };
+        historyLogs.unshift(completionEntry);
+        if (window.loveliRole === 'mother') {
+            motherCompletionQueue.push(completionEntry);
+            loveliSaveCompletionQueue();
+        }
         saveAll();
         showToast(`✅ "${it.name}" সম্পন্ন হিসেবে হিস্ট্রিতে জমা হয়েছে।`);
     }
