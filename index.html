@@ -64,24 +64,56 @@
         p, label { line-height: 1.55; }
         /* Make the prayer countdown much easier for the mother to read */
         #prayerCountdown {
-            font-size: 20px !important;
-            line-height: 1.5 !important;
-            padding: 16px 14px !important;
-            min-height: 118px;
+            font-size: 23px !important;
+            line-height: 1.55 !important;
+            padding: 19px 16px !important;
+            min-height: 142px;
+            font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif !important;
+            font-weight: 700 !important;
         }
         #prayerLabel {
-            font-size: 23px !important;
-            line-height: 1.4 !important;
+            font-size: 29px !important;
+            line-height: 1.45 !important;
             font-weight: 800 !important;
         }
         #prayerTimer {
-            font-size: 25px !important;
+            font-size: 34px !important;
             line-height: 1.5 !important;
             font-weight: 800 !important;
+            letter-spacing: .3px;
         }
         #prayerCountdown > div:last-child {
-            font-size: 15px !important;
-            line-height: 1.4 !important;
+            font-size: 18px !important;
+            line-height: 1.5 !important;
+            font-weight: 700 !important;
+        }
+        #liveClock {
+            font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif !important;
+            font-size: 21px !important;
+            line-height: 1.6 !important;
+            font-weight: 800 !important;
+            color: #ffffff !important;
+        }
+        #calendarPage .grid.grid-cols-7.gap-1.text-center {
+            font-size: 18px !important;
+            font-weight: 800 !important;
+            line-height: 1.5 !important;
+        }
+        #calendarGrid > div > div {
+            font-size: clamp(21px, 5.2vw, 26px) !important;
+            line-height: 1.2 !important;
+            font-weight: 800 !important;
+        }
+        #calendarGrid > div > div:nth-child(2),
+        #calendarGrid > div > div:nth-child(3) {
+            font-size: clamp(16px, 4.1vw, 20px) !important;
+            line-height: 1.3 !important;
+            font-weight: 700 !important;
+        }
+        #calendarTodayDetails {
+            font-size: clamp(18px, 4.5vw, 21px) !important;
+            line-height: 1.55 !important;
+            font-weight: 700 !important;
         }
         /* Keep sync and backup logic, but hide these controls from the interface */
         #hiddenSyncPanel { display: none !important; }
