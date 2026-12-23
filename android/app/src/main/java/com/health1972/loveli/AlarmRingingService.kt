@@ -187,7 +187,6 @@ class AlarmRingingService : Service() {
             if (pendingAlarms.isNotEmpty()) speakNextAlarm() else stopSelf()
         } else {
             handler.removeCallbacks(repeatSpeechTask)
-        handler.removeCallbacks(prayerRepeatTask)
             handler.postDelayed(repeatSpeechTask, 1_000L)
         }
     }
@@ -196,6 +195,7 @@ class AlarmRingingService : Service() {
         handler.removeCallbacks(batchStartTask)
         handler.removeCallbacks(stopTask)
         handler.removeCallbacks(repeatSpeechTask)
+        handler.removeCallbacks(prayerRepeatTask)
         try { tts?.stop(); tts?.shutdown() } catch (_: Exception) { }
         tts = null
         pendingAlarms.clear()
