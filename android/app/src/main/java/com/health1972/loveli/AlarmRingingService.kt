@@ -29,10 +29,18 @@ class AlarmRingingService : Service() {
     private var startedAt = 0L
     private var stopAtElapsedRealtime = 0L
     private var utteranceNumber = 0
+    private var prayerAnnouncementCount = 0
 
     private val batchStartTask = Runnable { batchWindowClosed = true; startSpeakingBatch() }
     private val stopTask = Runnable { stopSelf() }
     private val repeatSpeechTask = Runnable { speakCurrentAlarm() }
+    private val prayerRepeatTask = Runnable {
+        if (isRinging && currentAlarm?.itemId == -1L && prayerAnnouncementCount < 5 &&
+            SystemClock.elapsedRealtime() < stopAtElapsedRealtime) {
+            prayerAnnouncementCount += 1
+            speakCurrentAlarm()
+        }
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val itemId = intent?.getLongExtra("itemId", 0L) ?: 0L
@@ -141,6 +149,7 @@ class AlarmRingingService : Service() {
             stopSelf()
             return
         }
+        if (message.itemId == -1L) prayerAnnouncementCount = 1
         speak(message.spoken)
     }
 
@@ -161,9 +170,16 @@ class AlarmRingingService : Service() {
             stopSelf()
             return
         }
-        // Prayer-time announcements (itemId -1) are spoken exactly once.
+        // Prayer announcements: five times total, spaced across a 30-second window.
         if (currentAlarm?.itemId == -1L) {
-            stopSelf()
+            if (prayerAnnouncementCount >= 5) {
+                stopSelf()
+                return
+            }
+            handler.removeCallbacks(prayerRepeatTask)
+            val nextStartAt = startedAt + prayerAnnouncementCount * 6_000L
+            val delay = (nextStartAt - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
+            handler.postDelayed(prayerRepeatTask, delay)
             return
         }
         if (multipleAlarms) {
@@ -171,6 +187,7 @@ class AlarmRingingService : Service() {
             if (pendingAlarms.isNotEmpty()) speakNextAlarm() else stopSelf()
         } else {
             handler.removeCallbacks(repeatSpeechTask)
+        handler.removeCallbacks(prayerRepeatTask)
             handler.postDelayed(repeatSpeechTask, 1_000L)
         }
     }
