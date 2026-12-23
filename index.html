@@ -1897,7 +1897,7 @@
       const pending = [...motherCompletionQueue];
       try {
         for (const entry of pending) {
-          await loveliDbRef.child('motherCompletions').child(String(entry.id)).set(entry);
+          await loveliDbRef.child('motherCompletions').child(String(entry.id).replace(/\./g, '_')).set(entry);
           motherCompletionQueue = motherCompletionQueue.filter(x => String(x.id) !== String(entry.id));
           loveliSaveCompletionQueue();
         }
@@ -1950,7 +1950,7 @@
     async function loveliPushCloud() {
       if (loveliRole !== 'admin' || !loveliCloudReady || !navigator.onLine || !loveliDbRef) return;
       try {
-        await loveliDbRef.set({items, historyLogs, updatedAt: Date.now()});
+        await loveliDbRef.update({items, historyLogs, updatedAt: Date.now()});
         isDirty = false;
         localStorage.setItem(SYNC_DIRTY_KEY,'0');
         updateSyncBadge('☁️ সিঙ্ক হয়েছে','bg-emerald-100 text-emerald-900');
