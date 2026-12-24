@@ -49,7 +49,7 @@ class MainActivity : Activity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.databaseEnabled = true
-        web.settings.cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
+        web.settings.cacheMode = WebSettings.LOAD_DEFAULT
         web.settings.allowFileAccess = false
         web.settings.javaScriptCanOpenWindowsAutomatically = false
         web.webChromeClient = WebChromeClient()
