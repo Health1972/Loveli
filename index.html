@@ -626,7 +626,7 @@
         const banglaStartYear = (month > 3 || (month === 3 && day >= 14)) ? year : year - 1;
         const elapsed = Math.floor((Date.UTC(year, month, day) - Date.UTC(banglaStartYear, 3, 14)) / 86400000);
         const leapYear = new Date(banglaStartYear + 1, 1, 29).getMonth() === 1;
-        const monthLengths = [31, 31, 31, 31, 31, 30, 30, 30, 30, 30, leapYear ? 30 : 29, 30];
+        const monthLengths = [31, 31, 31, 31, 31, 30, 30, 30, 30, 30, leapYear ? 31 : 30, 30];
         let remaining = elapsed;
         let monthIndex = 0;
         while (monthIndex < monthLengths.length - 1 && remaining >= monthLengths[monthIndex]) {
