@@ -1872,6 +1872,7 @@
     let loveliDbRef = null;
     let loveliCloudReady = false;
     let loveliAuthBusy = false;
+    let loveliMotherCompletionsRef = null;
 
     function loveliAuthMessage(msg) {
       const el = document.getElementById('loveliAuthError');
@@ -1966,6 +1967,35 @@
         if (!silent) showToast('সিঙ্ক ব্যর্থ। ইন্টারনেট ও Firebase Rules পরীক্ষা করুন।','error');
       }
     }
+    function loveliStartMotherCompletionListener() {
+      if (loveliRole !== 'admin' || !loveliCloudReady || !loveliDbRef) return;
+      if (loveliMotherCompletionsRef) loveliMotherCompletionsRef.off();
+      loveliMotherCompletionsRef = loveliDbRef.child('motherCompletions');
+      loveliMotherCompletionsRef.on('value', snapshot => {
+        if (loveliRole !== 'admin') return;
+        const entries = snapshot.val();
+        if (!entries || typeof entries !== 'object') return;
+        const merged = new Map(historyLogs.map(entry => [String(entry.id), entry]));
+        for (const entry of Object.values(entries)) {
+          if (!entry || entry.id == null) continue;
+          merged.set(String(entry.id), entry);
+          const scheduled = items.find(item => String(item.id) === String(entry.itemId));
+          if (scheduled && entry.dateKey) scheduled.lastDoneDate = entry.dateKey;
+        }
+        historyLogs = Array.from(merged.values()).sort((a, b) =>
+          String(b.dateKey || '').localeCompare(String(a.dateKey || '')) ||
+          String(b.timeLabel || '').localeCompare(String(a.timeLabel || ''))
+        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
+        renderCounts();
+        renderHistory();
+        if (currentTab === 'history') renderCurrentTab();
+        updateSyncBadge('☁️ মায়ের হিস্ট্রি আপডেট হয়েছে', 'bg-emerald-100 text-emerald-900');
+      }, error => {
+        updateSyncBadge('হিস্ট্রি সিঙ্ক হয়নি: Firebase Rules দেখুন', 'bg-amber-100 text-amber-900');
+      });
+    }
     async function loveliPushCloud() {
       if (loveliRole !== 'admin' || !loveliCloudReady || !navigator.onLine || !loveliDbRef) return;
       try {
@@ -2057,6 +2087,8 @@
       loveliDbRef = firebase.database().ref(LOVELI_FAMILY_PATH);
       auth.onAuthStateChanged(async user => {
         if (!user) {
+          if (loveliMotherCompletionsRef) { loveliMotherCompletionsRef.off(); loveliMotherCompletionsRef = null; }
+          loveliCloudReady = false;
           loveliRole = null; window.loveliRole = null;
           try { window.AndroidAlarmBridge?.syncSchedule('[]', 'unauthorized'); } catch (e) {}
           document.getElementById('loveliAuthGate').style.display = 'flex';
@@ -2073,6 +2105,7 @@
         localStorage.setItem(SYNC_CFG_KEY,JSON.stringify(syncCfg));
         if (loveliRole === 'admin') {
           await loveliPullCloud(true);
+          loveliStartMotherCompletionListener();
           if (!navigator.onLine) updateSyncBadge('অফলাইন: লোকাল তথ্য','bg-amber-100 text-amber-900');
         } else {
           await loveliPullCloud(true);
